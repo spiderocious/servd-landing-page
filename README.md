@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Servd — landing page
 
-## Getting Started
+Next.js 16 (App Router, Turbopack, Cache Components) · Tailwind CSS v4 · Motion · GSAP (ScrollTrigger) · Geist.
 
-First, run the development server:
+Built from the Figma file **Servd · Landing page** (`WmHTEKMnMVTmju1CQjJc8c`, frame `4:2`, 1440 wide).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm dev     # http://localhost:3000
+pnpm build && pnpm start
+pnpm lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Set `NEXT_PUBLIC_SITE_URL` in production so canonical, OG and sitemap URLs resolve (defaults to `https://servd.ng`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `src/app/globals.css` — design tokens mirrored from Figma variables (colours, type scale, gradients). Light mode only.
+- `src/app/layout.tsx` — metadata (OG, Twitter, robots, canonical), viewport, font.
+- `src/app/{opengraph-image,icon,apple-icon}.tsx`, `robots.ts`, `sitemap.ts`, `manifest.ts` — generated SEO assets.
+- `src/app/page.tsx` — section order + JSON-LD (Organization, SoftwareApplication with plan offers).
+- `src/components/sections/*` — one file per Figma section, in page order.
+- `src/components/ui/*` — Button, Reveal (Motion in-view), SectionTitle, FeatureIcon.
+- `public/` — SVG assets exported from Figma (`brand/`, `icons/`, `illustrations/`, `scenes/`).
 
-## Learn More
+## Responsive approach
 
-To learn more about Next.js, take a look at the following resources:
+Desktop (≥1280) matches the Figma frame; section heights match it to the pixel at 1440.
+Display type is fluid (`clamp`) and reaches the Figma size at ≥1200px. Two-column splits
+(Features, How it works) switch to their desktop layout at `xl`; bento grids stack below `lg`;
+How it works becomes a snap carousel on phones; Kitchen types is a bleed-right snap carousel
+at every size.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Motion
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Motion: hero entrance, in-view reveals, chart/bar growth, ticket/receipt/card entrances,
+  pricing pill + price roll, mobile menu and nav dropdowns.
+- GSAP ScrollTrigger: dashboard tilt-to-flat, statement word-by-word ink, phone parallax,
+  kitchen tickets dropping onto the rail, step phones staggering in, final-CTA gradient drift.
+- All of it respects `prefers-reduced-motion`.
 
-## Deploy on Vercel
+## Content to replace before launch
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Restaurants strip: placeholder names (the Figma caption says to swap in launch partners).
+- Sign-in/sign-up/setup links point to `/sign-in`, `/sign-up`, `/book-setup`; footer company and legal pages are not built.

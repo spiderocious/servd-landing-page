@@ -1,26 +1,167 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Servd design tokens — mirrored 1:1 from the Figma variables
+ * (file "Servd · Landing page"). Light mode only.
+ *
+ * Figma letter-spacing is in percent, so tracking is expressed in `em`.
+ * Display sizes are fluid: they hit the exact Figma size at ≥1200px wide
+ * and scale down smoothly for tablet and mobile.
+ */
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Colour */
+  --color-ink: #1f1d1a; /* color/text/primary */
+  --color-ink-2: #5e5c57; /* color/text/secondary */
+  --color-muted: #86847f; /* color/text/muted */
+  --color-ghost: #d6d5d2; /* statement tail */
+  --color-line: #e1e0dc; /* color/border/subtle */
+  --color-panel: #ffffff; /* color/panel/bg */
+  --color-soft: #f4f3f0; /* color/page/soft */
+  --color-chrome: #f7f7f5; /* app chrome grey */
+  --color-brand: #1e3a8a; /* color/brand/primary */
+  --color-brand-deep: #0d1735; /* color/brand/deep */
+  --color-brand-sky: #6b8ff2; /* color/brand/sky */
+  --color-brand-tint: #eef2fc; /* color/brand/tint */
+  --color-badge: #dce6fb; /* color/badge/bg */
+  --color-on-dark-muted: #b9c3e0; /* color/on-dark/muted */
+  --color-positive: #1f7a4a; /* color/status/positive */
+  --color-positive-bg: #dff3e7; /* color/status/positive-bg */
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  /* Type scale — Figma text styles */
+  --text-hero: clamp(3.25rem, 8.667vw, 6.5rem); /* Display/Hero 104 */
+  --text-hero--line-height: 0.923;
+  --text-hero--letter-spacing: -0.045em;
+
+  --text-statement: clamp(2rem, 5vw, 3.75rem); /* Heading/Statement 60 */
+  --text-statement--line-height: 1.1;
+  --text-statement--letter-spacing: -0.04em;
+
+  --text-h2: clamp(2.25rem, 4.667vw, 3.5rem); /* Heading/H2 56 */
+  --text-h2--line-height: 1.0357;
+  --text-h2--letter-spacing: -0.035em;
+
+  --text-price: 2.5rem; /* Number/Price 40 */
+  --text-price--line-height: 2.75rem;
+  --text-price--letter-spacing: -0.04em;
+
+  --text-h4: 1.75rem; /* Heading/H4 28 */
+  --text-h4--line-height: 2rem;
+  --text-h4--letter-spacing: -0.025em;
+
+  --text-stat: 1.375rem; /* Number/Stat 22 */
+  --text-stat--line-height: 1.625rem;
+  --text-stat--letter-spacing: -0.03em;
+
+  --text-h3: 1.25rem; /* Heading/H3 20 */
+  --text-h3--line-height: 1.5625rem;
+  --text-h3--letter-spacing: -0.02em;
+
+  --text-body-lg: 1.125rem; /* Body/Large 18 */
+  --text-body-lg--line-height: 1.75rem;
+  --text-body-lg--letter-spacing: -0.01em;
+
+  --text-body: 1rem; /* Body/Default 16 */
+  --text-body--line-height: 1.5625rem;
+  --text-body--letter-spacing: -0.01em;
+
+  --text-button: 0.9375rem; /* Label/Button 15 */
+  --text-button--line-height: 1.25rem;
+  --text-button--letter-spacing: -0.005em;
+
+  --text-body-sm: 0.875rem; /* Body/Small 14 */
+  --text-body-sm--line-height: 1.3125rem;
+  --text-body-sm--letter-spacing: -0.005em;
+
+  --text-label: 0.8125rem; /* Label/Strong 13 */
+  --text-label--line-height: 1.125rem;
+  --text-label--letter-spacing: -0.005em;
+
+  --text-caption: 0.75rem; /* Body/Caption 12 */
+  --text-caption--line-height: 1rem;
+  --text-caption--letter-spacing: 0;
+
+  /* Brand gradients used on several surfaces */
+  --gradient-sky: linear-gradient(
+    151deg,
+    #f5f7ff 12.6%,
+    #ccdbfc 39.3%,
+    #6b8ff2 66.7%
+  );
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(calc(-50% - var(--marquee-gap, 0px) / 2), 0, 0);
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Page container: 1200px content column, 120px gutters at 1440. */
+@utility container-page {
+  width: min(1200px, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+@layer base {
+  :root {
+    --gutter: 20px;
+    color-scheme: light;
+  }
+  @media (width >= 48rem) {
+    :root {
+      --gutter: 32px;
+    }
+  }
+  @media (width >= 64rem) {
+    :root {
+      --gutter: 40px;
+    }
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px;
+  }
+
+  body {
+    background: var(--color-panel);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01" 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-badge);
+    color: var(--color-brand);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
