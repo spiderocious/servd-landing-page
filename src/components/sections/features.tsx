@@ -8,6 +8,7 @@ import { useGSAP } from "@gsap/react";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { FeatureIcon, type FeatureIconName } from "@/components/ui/feature-icon";
+import { Icon, type IconName } from "@/components/ui/icons";
 import { Reveal, RevealItem } from "@/components/ui/reveal";
 import { SectionTitle } from "@/components/ui/section-title";
 import { cn } from "@/lib/cn";
@@ -39,7 +40,7 @@ function FloatingCard({
   className,
   shadow,
 }: {
-  icon: string;
+  icon: IconName;
   iconClass: string;
   title: string;
   sub: string;
@@ -48,7 +49,7 @@ function FloatingCard({
 }) {
   return (
     <div className={cn("absolute z-10 flex items-center gap-2.5 rounded-[14px] bg-panel px-3 py-2.5", className)} style={{ boxShadow: shadow }}>
-      <span className={cn("grid size-[30px] shrink-0 place-items-center rounded-[10px] text-label font-medium", iconClass)}>{icon}</span>
+      <span className={cn("grid size-[30px] shrink-0 place-items-center rounded-[10px] text-label font-medium", iconClass)}><Icon name={icon} /></span>
       <span className="flex flex-col whitespace-nowrap">
         <span className="text-label font-medium text-ink">{title}</span>
         <span className="text-caption text-muted">{sub}</span>
@@ -116,7 +117,7 @@ function Phone() {
               <span className="text-caption text-muted">{d.note}</span>
             </span>
             <span className="text-label font-medium text-ink">{d.price}</span>
-            <span className="grid size-6 shrink-0 place-items-center rounded-xl border border-line text-body-sm text-brand">+</span>
+            {!d.soldOut && <span className="grid size-6 shrink-0 place-items-center rounded-xl border border-line text-body-sm text-brand">+</span>}
           </div>
         ))}
 
@@ -165,7 +166,7 @@ export function Features() {
               Every table gets its own QR code. Guests open your menu, pick sizes and extras, and pay by card or transfer without waiting for the bill. Your team spends the night on hospitality, not on running card machines.
             </p>
             <Button href={site.signUpUrl} arrow>
-              Start free month
+              {site.ctaLabel}
             </Button>
           </Reveal>
 
@@ -174,7 +175,7 @@ export function Features() {
             <div data-float="a" className="absolute left-[max(0px,calc(50%-276px))] top-[330px] z-10 max-sm:-left-1">
               <FloatingCard
                 className="relative"
-                icon="✓"
+                icon="check"
                 iconClass="bg-positive-bg text-positive"
                 title="Table 9 paid"
                 sub="₦14,800 by transfer"
@@ -184,7 +185,7 @@ export function Features() {
             <div data-float="b" className="absolute left-[calc(50%+94px)] top-[440px] z-10 max-sm:left-auto max-sm:-right-1">
               <FloatingCard
                 className="relative"
-                icon="◷"
+                icon="clock"
                 iconClass="bg-badge text-brand"
                 title="Ready in 12 min"
                 sub="Kitchen · Table 4"

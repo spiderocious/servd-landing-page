@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icons";
 import { Reveal, RevealItem } from "@/components/ui/reveal";
 import { SectionTitle } from "@/components/ui/section-title";
 import { cn } from "@/lib/cn";
@@ -20,16 +21,12 @@ function SnapProgress() {
   return (
     <motion.div initial="hidden" whileInView="show" viewport={{ once: true, margin: "0px 0px -10% 0px" }} className="flex w-full flex-col gap-3 rounded-[18px] bg-panel p-[18px] shadow-[0_30px_50px_-17px_rgba(13,23,54,0.8)]">
       <div className="flex items-center gap-2.5">
-        <span className="grid size-[30px] shrink-0 place-items-center rounded-[9px] bg-brand text-caption text-white">✦</span>
+        <span className="grid size-[30px] shrink-0 place-items-center rounded-[9px] bg-brand text-white"><Icon name="camera" strokeWidth={1.8} /></span>
         <span className="min-w-0 flex-1 text-label font-medium text-ink">Reading your menu</span>
         <span className="text-caption whitespace-nowrap text-muted">Sample</span>
       </div>
       <div className="relative h-2 w-full overflow-hidden rounded-full bg-brand-tint">
-        <motion.span
-          className="absolute inset-y-0 left-0 w-full rounded-full bg-gradient-to-r from-[#1f3b8a] to-brand-sky"
-          style={{ originX: 0 }}
-          variants={{ hidden: { scaleX: 0 }, show: { scaleX: 1, transition: { duration: 2.2, ease: [0.65, 0, 0.35, 1], delay: 0.2 } } }}
-        />
+        <span className="absolute inset-0 origin-left animate-fill-bar rounded-full bg-gradient-to-r from-[#1f3b8a] to-brand-sky" />
       </div>
       <div className="flex gap-2">
         {found.map((f, i) => (
@@ -64,7 +61,7 @@ function SetupChecklist() {
               variants={{ hidden: { scale: 0 }, show: { scale: 1, transition: { type: "spring", stiffness: 400, damping: 18, delay: 0.3 + i * 0.25 } } }}
               className="grid size-[22px] shrink-0 place-items-center rounded-[11px] bg-positive-bg text-caption text-positive"
             >
-              ✓
+              <Icon name="check" size={12} strokeWidth={3} />
             </motion.span>
           ) : (
             <span className="size-[22px] shrink-0 rounded-[11px] border border-dashed border-[#c9c7c1] bg-brand-tint" />
@@ -90,7 +87,7 @@ export function GetStarted() {
         <SectionTitle id="start-title" className="text-center">
           Get started tonight
         </SectionTitle>
-        <p className="text-body text-ink-2">Two ways to go live, both free for your first month.</p>
+        <p className="text-body text-ink-2">Two ways to go live, both free for your first {site.trialDays} days.</p>
       </Reveal>
 
       <Reveal stagger={0.1} className="grid w-full grid-cols-1 gap-3.5 lg:grid-cols-2">
@@ -100,7 +97,7 @@ export function GetStarted() {
             Photograph your paper menu, check what AI Snap pulled out, print your table codes and take your first order the same evening.
           </p>
           <Button href={site.signUpUrl} variant="light" arrow>
-            Start free month
+            {site.ctaLabel}
           </Button>
           <div className="min-h-8 flex-1" aria-hidden />
           <SnapProgress />

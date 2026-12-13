@@ -33,7 +33,7 @@ function Receipt() {
         whileInView={{ rotate: -2, y: 0, opacity: 1 }}
         viewport={{ once: true, margin: "0px 0px -10% 0px" }}
         transition={{ duration: 1.1, ease, delay: 0.15 }}
-        className="flex w-full flex-col gap-[7px] rounded-t-xl bg-panel px-[18px] pb-[22px] pt-[18px] whitespace-nowrap shadow-[0_30px_40px_-13px_rgba(13,23,54,0.3)]"
+        className="torn-edge relative flex w-full flex-col gap-[7px] [--torn-r:6px] rounded-t-xl bg-panel px-[18px] pb-[22px] pt-[18px] whitespace-nowrap shadow-[0_30px_40px_-13px_rgba(13,23,54,0.3)]"
       >
         <div className="flex justify-between border-b border-dashed border-line pb-2 text-caption text-muted">
           <span>Peppersoup Villa · Table 4</span>
@@ -70,6 +70,9 @@ function FloorPlan() {
     <>
       <div className="relative aspect-[334/222] w-full max-w-[334px]">
         <img src="/illustrations/floor-plan-tables.svg" alt="Floor plan showing six tables and a bar, coloured by status" width={334} height={222} className="absolute inset-0 size-full" />
+        {/* Tables that are ordering pulse: T2 (square) and T6 (round) */}
+        <span aria-hidden className="absolute left-[27.4%] top-[10%] h-[20%] w-[13.3%] animate-pulse-ring rounded-[25%] border border-brand-sky opacity-0" />
+        <span aria-hidden className="absolute left-[36.04%] top-[56%] h-[20%] w-[13.3%] animate-pulse-ring rounded-full border border-brand-sky opacity-0 [animation-delay:1.2s]" />
         {tableLabels.map((l) => (
           <span key={l.t} className={cn("absolute text-caption whitespace-nowrap", l.c)} style={{ left: `${l.x}%`, top: `${l.y}%` }}>
             {l.t}
@@ -90,7 +93,7 @@ function FloorPlan() {
         {[
           { k: "Ordering", c: "bg-brand-sky" },
           { k: "Eating", c: "bg-white" },
-          { k: "Paused", c: "bg-white/15" },
+          { k: "Paused", c: "bg-white/12 outline-1 outline-dashed outline-white/40" },
         ].map((i) => (
           <li key={i.k} className="flex items-center gap-1.5">
             <span className={cn("size-2.5 rounded-[3px]", i.c)} />

@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "secondary" | "light" | "dark";
+type Variant = "primary" | "secondary" | "light" | "dark" | "deep";
 
 const variants: Record<Variant, string> = {
   primary:
@@ -11,6 +11,7 @@ const variants: Record<Variant, string> = {
     "border border-line text-ink bg-panel hover:bg-soft hover:border-[#d3d2cd]",
   light: "bg-panel text-ink hover:bg-brand-tint",
   dark: "bg-ink text-white hover:bg-[#33302b]",
+  deep: "bg-brand-deep text-white hover:bg-[#16224a]",
 };
 
 type ButtonProps = Omit<ComponentProps<typeof Link>, "className"> & {

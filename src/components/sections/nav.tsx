@@ -16,18 +16,18 @@ const items: NavItem[] = [
     label: "Product",
     href: "#product",
     children: [
-      { label: "QR table ordering", href: "#features", description: "Order and pay from the seat" },
-      { label: "Kitchen screens", href: "#how-it-works", description: "Tickets in the right order" },
-      { label: "AI Snap menu", href: "#get-started", description: "Paper menu to live menu" },
-      { label: "Payouts and VAT", href: "#money", description: "Every naira, accounted for" },
+      { label: "QR table ordering", href: "#features", description: "Guests order and pay from their seat" },
+      { label: "Kitchen screens", href: "#how-it-works", description: "Every ticket, in order, on time" },
+      { label: "AI Snap menu", href: "#get-started", description: "Photo of your paper menu to live menu" },
+      { label: "Sales and payouts", href: "#money", description: "Money in, VAT and next payout" },
     ],
   },
   {
     label: "Restaurants",
     href: "#restaurants",
     children: [
-      { label: "Every kind of kitchen", href: "#restaurants", description: "Fine dining to the corner buka" },
-      { label: "Security", href: "#security", description: "How we protect your money" },
+      { label: "Fine dining", href: "#restaurants", description: "Courses, add-ons and service charge" },
+      { label: "Bars and lounges", href: "#restaurants", description: "Open tabs that close themselves" },
     ],
   },
   { label: "How it works", href: "#how-it-works" },
@@ -119,7 +119,8 @@ export function Nav() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 border-b border-line transition-[background-color,backdrop-filter] duration-300",
+        "sticky top-0 z-40 border-b transition-[background-color,border-color,backdrop-filter] duration-300",
+        scrolled || menuOpen ? "border-line" : "border-transparent",
         scrolled && !menuOpen ? "bg-panel/85 backdrop-blur-xl backdrop-saturate-150" : "bg-panel",
       )}
     >
@@ -147,7 +148,7 @@ export function Nav() {
             Sign in
           </Button>
           <Button href={site.signUpUrl} className="hidden sm:inline-flex">
-            Start free month
+            {site.ctaLabel}
           </Button>
           <button
             type="button"
@@ -218,7 +219,7 @@ export function Nav() {
                 className="mt-6 flex flex-col gap-3"
               >
                 <Button href={site.signUpUrl} arrow className="w-full py-3.5">
-                  Start free month
+                  {site.ctaLabel}
                 </Button>
                 <Button href={site.signInUrl} variant="secondary" className="w-full py-3.5">
                   Sign in

@@ -15,7 +15,6 @@ const columns = [
     title: "Restaurants",
     links: [
       { label: "Fine dining", href: "#restaurants" },
-      { label: "Quick service", href: "#restaurants" },
       { label: "Bars and lounges", href: "#restaurants" },
     ],
   },

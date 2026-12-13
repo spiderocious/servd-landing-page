@@ -52,7 +52,7 @@ export function Hero() {
 
       <motion.div {...rise(0.4)} className="flex flex-wrap items-start justify-center gap-2.5">
         <Button href={site.signUpUrl} arrow>
-          Start free month
+          {site.ctaLabel}
         </Button>
         <Button href="#how-it-works" variant="secondary">
           See how it works

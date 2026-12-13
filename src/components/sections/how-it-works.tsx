@@ -1,29 +1,34 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-import { useRef, type ReactNode } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
-import { motion } from "motion/react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionTitle } from "@/components/ui/section-title";
 import { cn } from "@/lib/cn";
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
-
 const ease = [0.16, 1, 0.3, 1] as const;
 
-function StepPhone({ children, screenClassName, screenStyle }: { children: ReactNode; screenClassName?: string; screenStyle?: React.CSSProperties }) {
+/** Phone body. The screen inside can be swapped while the frame stays put. */
+function PhoneFrame({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div
-      className="relative flex h-[556px] w-[270px] shrink-0 flex-col overflow-hidden rounded-[44px] border-[1.5px] border-[#3a4669] p-[9px] shadow-[0_50px_80px_-27px_rgba(13,23,54,0.45)]"
+      className={cn(
+        "relative h-[556px] w-[270px] shrink-0 overflow-hidden rounded-[44px] border-[1.5px] border-[#3a4669] p-[9px] shadow-[0_50px_80px_-27px_rgba(13,23,54,0.45)]",
+        className,
+      )}
       style={{ backgroundImage: "linear-gradient(115.9deg, #26334f 0%, #0a1229 71.43%)" }}
     >
-      <div className={cn("relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[36px]", screenClassName)} style={screenStyle}>
-        {children}
-      </div>
+      <div className="relative h-full overflow-hidden rounded-[36px] bg-panel">{children}</div>
       <span className="absolute left-[95.5px] top-[15.5px] h-[22px] w-[76px] rounded-[11px] bg-[#05070f]" aria-hidden />
+    </div>
+  );
+}
+
+function Screen({ children, className, style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
+  return (
+    <div className={cn("relative flex h-full w-full flex-col overflow-hidden", className)} style={style}>
+      {children}
     </div>
   );
 }
@@ -38,9 +43,9 @@ function Cta({ children }: { children: ReactNode }) {
 
 function ScreenScan() {
   return (
-    <StepPhone
-      screenClassName="items-center px-3.5 pb-3.5 pt-[90px]"
-      screenStyle={{ backgroundImage: "radial-gradient(50% 62.5% at 50% 50%, #3b404f 0%, #222632 50%, #161a23 75%, #0a0d14 100%)" }}
+    <Screen
+      className="items-center px-2.5 pb-2.5 pt-[90px]"
+      style={{ backgroundImage: "radial-gradient(50% 62.5% at 50% 50%, #3b404f 0%, #222632 50%, #161a23 75%, #0a0d14 100%)" }}
     >
       <div className="flex h-[184.856px] w-[149.256px] shrink-0 items-center justify-center">
         <motion.div
@@ -67,15 +72,15 @@ function ScreenScan() {
         />
       </div>
       <div className="min-h-0 flex-1" />
-      <div className="flex w-full items-center gap-2.5 rounded-2xl bg-panel p-3">
-        <span className="grid size-7 shrink-0 place-items-center rounded-[14px] bg-brand text-caption text-white">PV</span>
+      <div className="flex w-full items-center gap-1.5 rounded-2xl bg-panel p-2.5">
+        <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand text-[10px] text-white">PV</span>
         <span className="flex min-w-0 flex-1 flex-col overflow-hidden whitespace-nowrap">
-          <span className="text-label font-medium text-ink">Table 4</span>
-          <span className="text-caption text-muted">Peppersoup Villa</span>
+          <span className="text-caption font-medium tracking-[-0.02em] text-ink">Peppersoup Villa</span>
+          <span className="text-caption text-muted">Table 4</span>
         </span>
-        <span className="shrink-0 rounded-full bg-brand px-2.5 py-1.5 text-caption whitespace-nowrap text-white">Open menu</span>
+        <span className="shrink-0 rounded-full bg-brand px-2 py-1.5 text-caption whitespace-nowrap text-white">Open menu</span>
       </div>
-    </StepPhone>
+    </Screen>
   );
 }
 
@@ -101,7 +106,7 @@ function Option({ label, price, state }: { label: string; price: string; state: 
 
 function ScreenPick() {
   return (
-    <StepPhone screenClassName="bg-panel">
+    <Screen className="bg-panel">
       <div
         className="flex h-[190px] w-full shrink-0 items-center justify-center pb-2.5 pt-10"
         style={{ backgroundImage: "linear-gradient(117.66deg, #fcf2e8 0%, #f5d1b5 71.43%)" }}
@@ -127,7 +132,7 @@ function ScreenPick() {
       </div>
       <div className="min-h-0 flex-1" />
       <Cta>Add to order · ₦7,200</Cta>
-    </StepPhone>
+    </Screen>
   );
 }
 
@@ -140,7 +145,7 @@ const summary = [
 
 function ScreenPay() {
   return (
-    <StepPhone screenClassName="bg-panel pt-[50px]">
+    <Screen className="bg-panel pt-[50px]">
       <div className="flex w-full flex-col gap-3 px-3.5 whitespace-nowrap">
         <span className="text-h3 font-medium text-ink">Your order</span>
         <motion.div
@@ -173,13 +178,13 @@ function ScreenPay() {
       </div>
       <div className="min-h-0 flex-1" />
       <Cta>Pay ₦8,100</Cta>
-    </StepPhone>
+    </Screen>
   );
 }
 
 function ScreenSent() {
   return (
-    <StepPhone screenClassName="items-center gap-2.5 bg-panel pt-20">
+    <Screen className="items-center gap-2.5 bg-panel pt-20">
       <motion.span
         initial={{ scale: 0.4, opacity: 0 }}
         whileInView={{ scale: 1, opacity: 1 }}
@@ -210,41 +215,41 @@ function ScreenSent() {
           <span className="rounded-full bg-badge px-2 py-0.5 text-caption whitespace-nowrap text-brand">Cooking · about 15 min</span>
         </motion.div>
       </div>
-    </StepPhone>
+    </Screen>
   );
 }
 
 const steps = [
   { n: 1, title: "Scan the table", body: "Each table has its own code, so every order already knows where to go.", screen: <ScreenScan /> },
-  { n: 2, title: "Pick dishes and extras", body: "Sizes, add-ons and sold-out items are always up to date.", screen: <ScreenPick /> },
-  { n: 3, title: "Pay from the seat", body: "Card or transfer, with VAT and service charge on the receipt.", screen: <ScreenPay /> },
-  { n: 4, title: "The kitchen gets the ticket", body: "It lands on the kitchen screen instantly, and the waiter sees it when it is ready.", screen: <ScreenSent /> },
+  { n: 2, title: "Pick dishes and extras", body: "Sizes, add-ons and sold-out items are always up to date. No outdated laminated menus.", screen: <ScreenPick /> },
+  { n: 3, title: "Pay from the seat", body: "Card or transfer, with VAT and service charge on the receipt. No waiting for the bill.", screen: <ScreenPay /> },
+  { n: 4, title: "The kitchen gets the ticket", body: "It lands on the kitchen screen instantly, and the waiter sees it the moment it is ready.", screen: <ScreenSent /> },
 ];
 
+/**
+ * Desktop: the phone stays pinned while the steps scroll past, and its screen
+ * follows the step in the middle of the viewport. Phone and steps share one
+ * height, so both are centred together from the first step to the last. Below lg the pinned phone is
+ * hidden and every step carries its own phone (carousel, then two columns).
+ */
 export function HowItWorks() {
-  const root = useRef<HTMLOListElement>(null);
+  const list = useRef<HTMLOListElement>(null);
+  const [active, setActive] = useState(0);
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 1280px) and (prefers-reduced-motion: no-preference)", () => {
-        gsap.from("[data-step]", {
-          y: (i: number) => 60 + i * 40,
-          opacity: 0,
-          ease: "power3.out",
-          duration: 1.2,
-          stagger: 0.12,
-          scrollTrigger: { trigger: root.current, start: "top 85%", once: true },
-        });
-      });
-      return () => mm.revert();
-    },
-    { scope: root },
-  );
+  useEffect(() => {
+    const items = list.current?.querySelectorAll<HTMLElement>("[data-step]");
+    if (!items) return;
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(Number((e.target as HTMLElement).dataset.step))),
+      { rootMargin: "-50% 0px -50% 0px" },
+    );
+    items.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
 
   return (
     <section id="how-it-works" aria-labelledby="how-title" className="bg-soft py-20 sm:py-24 lg:py-[120px]">
-      <div className="container-page flex flex-col gap-10 lg:gap-14">
+      <div className="container-page flex flex-col gap-10 lg:gap-0">
         <Reveal>
           <SectionTitle id="how-title">
             From scan to kitchen <br className="hidden sm:block" />
@@ -252,24 +257,53 @@ export function HowItWorks() {
           </SectionTitle>
         </Reveal>
 
-        <ol
-          ref={root}
-          className={cn(
-            "-mx-[var(--gutter)] flex snap-x snap-mandatory gap-6 overflow-x-auto px-[var(--gutter)] pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-            "md:mx-0 md:grid md:snap-none md:grid-cols-2 md:gap-y-14 md:overflow-visible md:px-0 md:pb-0 xl:grid-cols-4 xl:gap-6",
-          )}
-        >
-          {steps.map((s) => (
-            <li key={s.n} data-step className="flex w-[270px] shrink-0 snap-start flex-col gap-5 md:w-auto md:min-w-0 md:items-center xl:items-start">
-              {s.screen}
-              <div className="flex w-full max-w-[270px] flex-col gap-1.5 xl:max-w-none">
-                <span className="text-label font-medium text-brand">Step {s.n}</span>
-                <h3 className="text-h3 font-medium text-ink">{s.title}</h3>
-                <p className="text-body-sm text-ink-2">{s.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <div className="lg:grid lg:grid-cols-2 lg:gap-24">
+          <ol
+            ref={list}
+            className={cn(
+              "-mx-[var(--gutter)] flex snap-x snap-mandatory scroll-px-[var(--gutter)] gap-6 overflow-x-auto px-[var(--gutter)] pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+              "md:mx-0 md:grid md:snap-none md:grid-cols-2 md:gap-y-14 md:overflow-visible md:px-0 md:pb-0 lg:block",
+            )}
+          >
+            {steps.map((s, i) => (
+              <li
+                key={s.n}
+                data-step={i}
+                className={cn(
+                  "flex w-[270px] shrink-0 snap-start flex-col gap-5 md:w-auto md:min-w-0 md:items-center",
+                  "lg:min-h-[max(64vh,580px)] lg:items-start lg:justify-center lg:transition-opacity lg:duration-500 lg:ease-out-expo",
+                  i !== active && "lg:opacity-30",
+                )}
+              >
+                <PhoneFrame className="lg:hidden">{s.screen}</PhoneFrame>
+                <div className="flex w-full max-w-[270px] flex-col gap-1.5 lg:max-w-[42ch] lg:gap-3">
+                  <span className="text-label font-medium text-brand lg:text-body-sm">Step {s.n}</span>
+                  <h3 className="text-h3 font-medium text-ink lg:text-[36px] lg:leading-[1.15] lg:tracking-[-0.035em]">{s.title}</h3>
+                  <p className="text-body-sm text-ink-2 lg:text-body-lg">{s.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+
+          <div aria-hidden className="hidden lg:block">
+            <div className="sticky top-[calc(50vh+37px-max(32vh,290px))] flex h-[max(64vh,580px)] items-center justify-center">
+              <PhoneFrame className="[@media(min-height:800px)]:scale-110">
+                <AnimatePresence initial={false}>
+                  <motion.div
+                    key={active}
+                    initial={{ opacity: 0, scale: 0.97 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.5, ease }}
+                    className="absolute inset-0"
+                  >
+                    {steps[active].screen}
+                  </motion.div>
+                </AnimatePresence>
+              </PhoneFrame>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

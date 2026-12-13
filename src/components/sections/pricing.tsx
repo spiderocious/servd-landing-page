@@ -6,53 +6,20 @@ import { Button } from "@/components/ui/button";
 import { Reveal, RevealItem } from "@/components/ui/reveal";
 import { SectionTitle } from "@/components/ui/section-title";
 import { cn } from "@/lib/cn";
+import { cycles, naira, plans, priceFor, type Cycle } from "@/lib/plans";
 import { site } from "@/lib/site";
 
-type Cycle = "monthly" | "annually";
-
-/** Annual prices from Figma. "2 months free" → annual = 10 × monthly. */
-const plans = [
-  {
-    name: "Starter plan",
-    annual: 60_000,
-    tagline: "For a single small restaurant",
-    features: ["1 kitchen screen", "5 staff accounts", "QR ordering and payments", "Basic reports", "AI Snap menu"],
-    addOn: { label: "Extra kitchen screen", annual: 30_000 },
-  },
-  {
-    name: "Pro plan",
-    annual: 112_500,
-    tagline: "For busy restaurants growing fast",
-    features: ["2 kitchen access", "10 staff accounts", "AI Snap menu", "Full reports and CSV export", "Custom staff roles"],
-  },
-  {
-    name: "Business plan",
-    annual: 285_000,
-    tagline: "For large kitchens with several chefs",
-    features: ["Unlimited kitchen access", "Unlimited staff", "Everything in Pro", "Accounting integrations", "Priority support"],
-    highlighted: true,
-  },
-];
-
-const naira = (n: number) => `₦${n.toLocaleString("en-NG")}`;
-const priceFor = (annual: number, cycle: Cycle) => (cycle === "annually" ? annual : annual / 10);
-
 function CycleSwitch({ cycle, onChange }: { cycle: Cycle; onChange: (c: Cycle) => void }) {
-  const options: { id: Cycle; label: string }[] = [
-    { id: "monthly", label: "Monthly" },
-    { id: "annually", label: "Annually" },
-  ];
   return (
-    <div role="radiogroup" aria-label="Billing cycle" className="flex gap-1 rounded-full border border-line bg-soft p-1">
-      {options.map((o) => {
-        const active = cycle === o.id;
+    <div role="group" aria-label="Billing cycle" className="flex gap-1 rounded-full border border-line bg-soft p-1">
+      {(Object.keys(cycles) as Cycle[]).map((id) => {
+        const active = cycle === id;
         return (
           <button
-            key={o.id}
+            key={id}
             type="button"
-            role="radio"
-            aria-checked={active}
-            onClick={() => onChange(o.id)}
+            aria-pressed={active}
+            onClick={() => onChange(id)}
             className={cn(
               "relative flex items-center gap-2 rounded-full px-4 py-2 text-body-sm transition-colors",
               active ? "text-ink" : "text-ink-2 hover:text-ink",
@@ -65,9 +32,9 @@ function CycleSwitch({ cycle, onChange }: { cycle: Cycle; onChange: (c: Cycle) =
                 transition={{ type: "spring", stiffness: 420, damping: 34 }}
               />
             )}
-            <span className="relative">{o.label}</span>
-            {o.id === "annually" && (
-              <span className="relative rounded-md bg-positive-bg px-2 py-px text-caption whitespace-nowrap text-positive">2 months free</span>
+            <span className="relative">{cycles[id].label}</span>
+            {id === "annually" && (
+              <span className="relative hidden rounded-md bg-positive-bg sm:inline px-2 py-px text-caption whitespace-nowrap text-positive">2 months free</span>
             )}
           </button>
         );
@@ -100,7 +67,7 @@ function Price({ value, period }: { value: string; period: string }) {
 
 export function Pricing() {
   const [cycle, setCycle] = useState<Cycle>("annually");
-  const period = cycle === "annually" ? "/ year" : "/ month";
+  const { period } = cycles[cycle];
 
   return (
     <section id="pricing" aria-labelledby="pricing-title" className="container-page flex flex-col items-center gap-4 py-20 sm:py-24 lg:py-[120px]">
@@ -110,9 +77,10 @@ export function Pricing() {
           for your restaurant
         </SectionTitle>
         <p className="text-body text-ink-2 text-balance">
-          Every plan starts with a free month. Upgrade any time and only pay the difference.
+          Every plan starts with a {site.trialDays}-day free trial. Upgrade any time and only pay the difference.
         </p>
         <CycleSwitch cycle={cycle} onChange={setCycle} />
+        <p className="text-caption text-positive sm:hidden">2 months free when you pay annually</p>
       </Reveal>
 
       <div className="h-7 w-1" aria-hidden />
@@ -129,9 +97,10 @@ export function Pricing() {
             <div className={cn("flex flex-col gap-2 border-b border-line p-6", p.highlighted && "bg-badge")}>
               <h3 className="text-h3 font-medium whitespace-nowrap text-ink">{p.name}</h3>
               <Price value={naira(priceFor(p.annual, cycle))} period={period} />
-              <p className="text-body-sm text-muted">{p.tagline}</p>
+              <p className="-mt-1.5 text-caption text-muted">Excludes VAT</p>
+              <p className="text-body-sm text-ink-2">{p.tagline}</p>
               <Button href={site.signUpUrl} variant={p.highlighted ? "primary" : "secondary"} className="w-full">
-                Start free month
+                {site.ctaLabel}
               </Button>
             </div>
             <ul className="flex flex-col gap-2.5 px-6 py-[22px]">
@@ -144,18 +113,9 @@ export function Pricing() {
                 </li>
               ))}
             </ul>
-            {p.addOn && (
-              <p className="px-6 pb-6 text-caption text-muted">
-                {p.addOn.label} {naira(priceFor(p.addOn.annual, cycle))} {period}
-              </p>
-            )}
           </RevealItem>
         ))}
       </Reveal>
-
-      <p className="text-center text-caption text-muted">
-        {cycle === "annually" ? "Billed once a year." : "Billed every month."} Prices exclude VAT.
-      </p>
     </section>
   );
 }

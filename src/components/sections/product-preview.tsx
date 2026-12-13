@@ -84,7 +84,7 @@ export function ProductPreview() {
         >
           {/* Sidebar */}
           <aside className="hidden w-[180px] shrink-0 flex-col gap-1 border-r border-line bg-chrome px-3.5 py-[18px] md:flex">
-            <Image src="/brand/servd-logo-app.svg" alt="Servd" width={83.2} height={19.2} className="h-[19.2px] w-[83.2px]" />
+            <Image src="/brand/servd-symbol.svg" alt="Servd" width={19} height={24} className="mx-1.5 h-[19.2px] w-auto self-start" />
             <div className="size-2.5" />
             {nav.map((label, i) => (
               <div

@@ -3,16 +3,19 @@ import { site } from "@/lib/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: site.name,
+    id: "/",
+    name: site.shareTitle,
     short_name: site.name,
-    description: site.description,
+    description: site.seoDescription,
+    lang: "en-NG",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",
-    theme_color: "#1e3a8a",
+    theme_color: "#ffffff",
+    categories: ["business", "food"],
     icons: [
-      { src: "/icon", sizes: "64x64", type: "image/png" },
-      { src: "/apple-icon", sizes: "180x180", type: "image/png" },
+      { src: "/icon/192", sizes: "192x192", type: "image/png" },
+      { src: "/icon/512", sizes: "512x512", type: "image/png" },
     ],
   };
 }

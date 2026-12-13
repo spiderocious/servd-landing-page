@@ -163,7 +163,7 @@ function KitchenRail() {
           style={{ left: t.box.x, top: t.box.y, width: t.box.w, height: t.box.h }}
         >
           <div data-ticket style={{ rotate: `${t.rotate}deg` }} className="flex-none">
-            <div className="relative flex w-[170px] flex-col items-start gap-[5px] overflow-hidden bg-[#fffdf8] px-3 pb-[18px] pt-4 whitespace-nowrap text-ink shadow-[0_20px_30px_-10px_rgba(13,23,54,0.7)]">
+            <div className="relative flex w-[170px] flex-col items-start gap-[5px] torn-edge [--torn:#fffdf8] bg-[#fffdf8] px-3 pb-[18px] pt-4 whitespace-nowrap text-ink shadow-[0_20px_30px_-10px_rgba(13,23,54,0.7)]">
               <span className="absolute inset-x-0 top-0 h-1" style={{ background: t.strip }} />
               <div className="flex w-full justify-between text-label font-medium">
                 <span>{t.table}</span>
@@ -214,33 +214,24 @@ function AiSnap() {
               ))}
             </div>
           ))}
-          <motion.span
-            aria-hidden
-            className="absolute left-0 top-0 h-0.5 w-[200px] bg-brand-sky shadow-[0_0_12px_2px_rgba(107,143,242,0.55)]"
-            initial={{ y: 70 }}
-            animate={{ y: [70, 150, 14, 70] }}
-            transition={{ duration: 4.5, ease: "easeInOut", repeat: Infinity }}
-          />
+          <span aria-hidden className="absolute inset-x-0 top-0 h-10 translate-y-8 animate-snap-scan border-b-2 border-brand-sky bg-gradient-to-b from-transparent to-brand-sky/35" />
         </div>
       </div>
       <img src="/illustrations/viewfinder.svg" alt="" width={224} height={196} className="absolute left-0 top-1 h-[196px] w-[224px]" />
 
       <ul className="absolute left-[238px] top-3.5 flex w-[210px] flex-col gap-2">
         {extracted.map((d, i) => (
-          <motion.li
+          <li
             key={d.name}
-            initial={{ opacity: 0, x: -16 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-            transition={{ duration: 0.7, ease, delay: 0.3 + i * 0.25 }}
-            className="flex items-center gap-2 rounded-xl border border-line bg-panel px-2.5 py-[9px]"
+            style={{ animationDelay: `${0.2 + i * 0.3}s` }}
+            className="flex animate-snap-item items-center gap-2 rounded-xl border border-line bg-panel px-2.5 py-[9px]"
           >
             <img src={d.img} alt="" width={30} height={30} className="size-[30px] shrink-0" />
             <span className="flex flex-col whitespace-nowrap">
               <span className="text-label font-medium text-ink">{d.name}</span>
               <span className="text-caption text-muted">{d.meta}</span>
             </span>
-          </motion.li>
+          </li>
         ))}
       </ul>
     </div>
@@ -349,7 +340,11 @@ function MenuSchedule() {
                 <span className="truncate">{s.label}</span>
               </motion.span>
             ))}
-            <span className="absolute -top-1 left-[62%] h-[38px] w-0.5 bg-panel" aria-hidden />
+            <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[9px]">
+              <span className="absolute inset-0 translate-x-[62%] animate-now-line">
+                <span className="absolute inset-y-0 left-0 w-0.5 bg-panel shadow-[0_0_8px_rgba(13,23,54,0.6)]" />
+              </span>
+            </span>
           </div>
         </div>
       ))}

@@ -102,9 +102,10 @@ function FoodCourts() {
   );
 }
 
-const kinds: { title: string; body: string; scene: ReactNode }[] = [
+/** Set `hidden` to take a kitchen type off the page without deleting its artwork. */
+const kinds: { title: string; body: string; scene: ReactNode; hidden?: boolean }[] = [
   { title: "Fine dining", body: "Courses, add-ons and service charge on every bill", scene: <FineDining /> },
-  { title: "Quick service", body: "Counter and table orders in one queue", scene: <QuickService /> },
+  { title: "Quick service", body: "Counter and table orders in one queue", scene: <QuickService />, hidden: true },
   { title: "Bars and lounges", body: "Tabs that guests settle from their phone", scene: <BarsAndLounges /> },
   { title: "Hotels", body: "Room service and the restaurant on one menu", scene: <Hotels /> },
   { title: "Cafés", body: "Fast reorders for the morning rush", scene: <Cafes /> },
@@ -173,7 +174,7 @@ export function KitchenTypes() {
             scrollPaddingInline: "max(var(--gutter), calc((100% - 1200px) / 2))",
           }}
         >
-          {kinds.map((k) => (
+          {kinds.filter((k) => !k.hidden).map((k) => (
             <li key={k.title} className="group flex w-[300px] shrink-0 snap-start flex-col gap-2.5">
               <div className="relative h-[375px] w-[300px] overflow-hidden rounded-[20px]">
                 {k.scene}

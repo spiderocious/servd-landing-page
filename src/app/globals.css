@@ -92,15 +92,34 @@
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
-  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
+  --animate-pulse-ring: pulse-ring 2.4s var(--ease-out-expo) infinite;
+  --animate-now-line: now-line 8s ease-in-out infinite alternate;
+  --animate-snap-scan: snap-scan 4.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  --animate-snap-item: snap-item 4.5s var(--ease-out-expo) infinite backwards;
+  --animate-fill-bar: fill-bar 4s var(--ease-out-expo) infinite;
 
-  @keyframes marquee {
-    from {
-      transform: translate3d(0, 0, 0);
-    }
-    to {
-      transform: translate3d(calc(-50% - var(--marquee-gap, 0px) / 2), 0, 0);
-    }
+  /* Elements using these rest in their finished state, so reduced motion shows a complete picture. */
+  @keyframes pulse-ring {
+    from { opacity: 0.9; transform: scale(1); }
+    to { opacity: 0; transform: scale(1.5); }
+  }
+  @keyframes now-line {
+    from { transform: translateX(38%); }
+    to { transform: translateX(62%); }
+  }
+  @keyframes snap-scan {
+    from { transform: translateY(-40px); }
+    to { transform: translateY(182px); }
+  }
+  @keyframes snap-item {
+    0%, 8% { opacity: 0; transform: translateX(-8px); }
+    24%, 88% { opacity: 1; transform: none; }
+    100% { opacity: 0; transform: none; }
+  }
+  @keyframes fill-bar {
+    0% { opacity: 1; transform: scaleX(0.04); }
+    65%, 88% { opacity: 1; transform: scaleX(1); }
+    100% { opacity: 0; transform: scaleX(1); }
   }
 }
 
@@ -108,6 +127,19 @@
 @utility container-page {
   width: min(1200px, 100% - 2 * var(--gutter));
   margin-inline: auto;
+}
+
+/* Scalloped paper edge hanging below a receipt or ticket. Set --torn (colour) and --torn-r (radius). */
+@utility torn-edge {
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: calc(100% - 0.5px);
+    height: var(--torn-r, 5px);
+    background: radial-gradient(circle at 50% 0, var(--torn, #fff) calc(var(--torn-r, 5px) - 0.5px), transparent var(--torn-r, 5px)) 0 0 /
+      calc(var(--torn-r, 5px) * 2) 100% repeat-x;
+  }
 }
 
 @layer base {

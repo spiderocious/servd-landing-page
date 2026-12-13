@@ -54,10 +54,10 @@ export function FinalCta() {
           could run itself
         </h2>
         <p className="max-w-[560px] text-body-lg text-brand-deep text-balance">
-          Set up in an evening, free for the first month, no new hardware to buy.
+          Set up in an evening, free for the first {site.trialDays} days, no new hardware to buy.
         </p>
-        <Button href={site.signUpUrl} arrow>
-          Start free month
+        <Button href={site.signUpUrl} variant="deep" arrow>
+          {site.ctaLabel}
         </Button>
       </div>
     </section>
