@@ -185,9 +185,11 @@ async function readInvalid(res: Response): Promise<SubmitResult> {
   return Object.keys(errors).length ? { status: "invalid", errors } : { status: "failed" };
 }
 
-const endpoint = process.env.NEXT_PUBLIC_DEMO_REQUEST_URL;
+/** Backend host, e.g. https://api.example.com. The route is added here. */
+const backend = process.env.NEXT_PUBLIC_DEMO_REQUEST_URL;
+const ROUTE = "/api/v1/demo-requests";
 const useMock =
-  !endpoint && (process.env.NEXT_PUBLIC_DEMO_REQUEST_MOCK === "true" || process.env.NODE_ENV === "development");
+  !backend && (process.env.NEXT_PUBLIC_DEMO_REQUEST_MOCK === "true" || process.env.NODE_ENV === "development");
 
 /** Mock backend. Use fail@…, taken@… or busy@… as the email to see the error states. */
 async function mockSubmit(payload: DemoRequestPayload): Promise<SubmitResult> {
@@ -201,13 +203,13 @@ async function mockSubmit(payload: DemoRequestPayload): Promise<SubmitResult> {
 
 export async function submitDemoRequest(payload: DemoRequestPayload): Promise<SubmitResult> {
   if (useMock) return mockSubmit(payload);
-  if (!endpoint) {
+  if (!backend) {
     // Never tell a visitor they are booked when nothing was sent.
     console.error("NEXT_PUBLIC_DEMO_REQUEST_URL is not set, so demo requests cannot be sent.");
     return { status: "failed" };
   }
   try {
-    const res = await fetch(endpoint, {
+    const res = await fetch(new URL(ROUTE, backend), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),

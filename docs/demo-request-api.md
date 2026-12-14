@@ -75,7 +75,7 @@ The popup reads the status code, plus the `fields` map on a `422`. Full backend 
 
 ## Connecting it
 
-Set `NEXT_PUBLIC_DEMO_REQUEST_URL` in Netlify to the full endpoint URL, then redeploy. The value is fixed at build time.
+Set `NEXT_PUBLIC_DEMO_REQUEST_URL` in Netlify to the backend host, such as `https://api.example.com`, then redeploy. The site adds `/api/v1/demo-requests` itself. The value is fixed at build time.
 
 ## Testing with the mock
 
