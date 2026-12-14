@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { DemoButton } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { site } from "@/lib/site";
 
@@ -144,12 +144,9 @@ export function Nav() {
         </div>
 
         <div className="ml-auto flex items-center gap-5 lg:ml-0">
-          <Button href={site.signInUrl} variant="secondary" className="hidden sm:inline-flex">
-            Sign in
-          </Button>
-          <Button href={site.signUpUrl} className="hidden sm:inline-flex">
+          <DemoButton className="hidden sm:inline-flex">
             {site.ctaLabel}
-          </Button>
+          </DemoButton>
           <button
             type="button"
             onClick={() => setMenuOpen((v) => !v)}
@@ -218,12 +215,9 @@ export function Nav() {
                 variants={{ hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0, transition: { duration: 0.5, ease } } }}
                 className="mt-6 flex flex-col gap-3"
               >
-                <Button href={site.signUpUrl} arrow className="w-full py-3.5">
+                <DemoButton arrow onClick={() => setMenuOpen(false)} className="w-full py-3.5">
                   {site.ctaLabel}
-                </Button>
-                <Button href={site.signInUrl} variant="secondary" className="w-full py-3.5">
-                  Sign in
-                </Button>
+                </DemoButton>
               </motion.li>
             </motion.ul>
           </motion.div>

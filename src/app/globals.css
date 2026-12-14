@@ -97,6 +97,8 @@
   --animate-snap-scan: snap-scan 4.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
   --animate-snap-item: snap-item 4.5s var(--ease-out-expo) infinite backwards;
   --animate-fill-bar: fill-bar 4s var(--ease-out-expo) infinite;
+  --animate-step-in: step-in 0.45s var(--ease-out-expo);
+  --animate-draw-check: draw-check 0.8s 0.15s var(--ease-out-expo) backwards;
 
   /* Elements using these rest in their finished state, so reduced motion shows a complete picture. */
   @keyframes pulse-ring {
@@ -115,6 +117,13 @@
     0%, 8% { opacity: 0; transform: translateX(-8px); }
     24%, 88% { opacity: 1; transform: none; }
     100% { opacity: 0; transform: none; }
+  }
+  @keyframes step-in {
+    from { opacity: 0; transform: translateX(14px); }
+  }
+  @keyframes draw-check {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
   }
   @keyframes fill-bar {
     0% { opacity: 1; transform: scaleX(0.04); }
@@ -139,6 +148,46 @@
     height: var(--torn-r, 5px);
     background: radial-gradient(circle at 50% 0, var(--torn, #fff) calc(var(--torn-r, 5px) - 0.5px), transparent var(--torn-r, 5px)) 0 0 /
       calc(var(--torn-r, 5px) * 2) 100% repeat-x;
+  }
+}
+
+/* Booking popup: fades and lifts in and out of the top layer, and keeps the page behind it still. */
+@layer components {
+  .demo-dialog {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+    overscroll-behavior: contain;
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 0.3s, 0.45s, 0.45s, 0.45s;
+    transition-timing-function: var(--ease-out-expo);
+    transition-behavior: allow-discrete;
+
+    &::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background: rgb(13 23 53 / 0.55);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      transition-property: opacity, display, overlay;
+      transition-duration: 0.3s;
+      transition-behavior: allow-discrete;
+    }
+
+    &[open],
+    &[open]::backdrop {
+      opacity: 1;
+      transform: none;
+    }
+
+    @starting-style {
+      &[open] {
+        opacity: 0;
+        transform: translateY(18px) scale(0.98);
+      }
+      &[open]::backdrop {
+        opacity: 0;
+      }
+    }
   }
 }
 

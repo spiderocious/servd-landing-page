@@ -6,7 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { motion } from "motion/react";
-import { Button } from "@/components/ui/button";
+import { DemoButton } from "@/components/ui/button";
 import { FeatureIcon, type FeatureIconName } from "@/components/ui/feature-icon";
 import { Icon, type IconName } from "@/components/ui/icons";
 import { Reveal, RevealItem } from "@/components/ui/reveal";
@@ -165,9 +165,9 @@ export function Features() {
             <p className="max-w-[500px] text-body-lg text-ink-2">
               Every table gets its own QR code. Guests open your menu, pick sizes and extras, and pay by card or transfer without waiting for the bill. Your team spends the night on hospitality, not on running card machines.
             </p>
-            <Button href={site.signUpUrl} arrow>
+            <DemoButton arrow>
               {site.ctaLabel}
-            </Button>
+            </DemoButton>
           </Reveal>
 
           <div ref={stage} className="relative h-[620px] w-full max-w-[552px] shrink-0">

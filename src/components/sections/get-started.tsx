@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { motion } from "motion/react";
-import { Button } from "@/components/ui/button";
+import { DemoButton } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icons";
 import { Reveal, RevealItem } from "@/components/ui/reveal";
 import { SectionTitle } from "@/components/ui/section-title";
@@ -95,9 +95,9 @@ export function GetStarted() {
           <p className="max-w-[440px] text-body text-on-dark-muted">
             Photograph your paper menu, check what AI Snap pulled out, print your table codes and take your first order the same evening.
           </p>
-          <Button href={site.signUpUrl} variant="light" arrow>
+          <DemoButton variant="light" arrow>
             {site.ctaLabel}
-          </Button>
+          </DemoButton>
           <div className="min-h-8 flex-1" aria-hidden />
           <SnapProgress />
         </RevealItem>
@@ -121,9 +121,9 @@ export function GetStarted() {
             </div>
             <span className="text-body-sm text-ink-2">Setup team</span>
           </div>
-          <Button href="/book-setup" variant="dark" arrow>
+          <DemoButton variant="dark" arrow>
             Book a setup call
-          </Button>
+          </DemoButton>
           <div className="min-h-8 flex-1" aria-hidden />
           <SetupChecklist />
         </RevealItem>

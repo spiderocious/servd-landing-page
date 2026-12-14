@@ -4,7 +4,7 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { Button } from "@/components/ui/button";
+import { DemoButton } from "@/components/ui/button";
 import { site } from "@/lib/site";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -56,9 +56,9 @@ export function FinalCta() {
         <p className="max-w-[560px] text-body-lg text-brand-deep text-balance">
           Set up in an evening, free for the first {site.trialDays} days, no new hardware to buy.
         </p>
-        <Button href={site.signUpUrl} variant="deep" arrow>
+        <DemoButton variant="deep" arrow>
           {site.ctaLabel}
-        </Button>
+        </DemoButton>
       </div>
     </section>
   );

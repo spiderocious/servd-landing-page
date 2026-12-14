@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { Button } from "@/components/ui/button";
+import { Button, DemoButton } from "@/components/ui/button";
 import { site } from "@/lib/site";
 
 const ease = [0.16, 1, 0.3, 1] as const;
@@ -51,9 +51,9 @@ export function Hero() {
       </motion.p>
 
       <motion.div {...rise(0.4)} className="flex flex-wrap items-start justify-center gap-2.5">
-        <Button href={site.signUpUrl} arrow>
+        <DemoButton arrow>
           {site.ctaLabel}
-        </Button>
+        </DemoButton>
         <Button href="#how-it-works" variant="secondary">
           See how it works
         </Button>

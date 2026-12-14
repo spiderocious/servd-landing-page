@@ -2,10 +2,11 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { DemoButton } from "@/components/ui/button";
 import { Reveal, RevealItem } from "@/components/ui/reveal";
 import { SectionTitle } from "@/components/ui/section-title";
 import { cn } from "@/lib/cn";
+import { planId } from "@/lib/demo-request";
 import { cycles, naira, plans, priceFor, type Cycle } from "@/lib/plans";
 import { site } from "@/lib/site";
 
@@ -99,9 +100,9 @@ export function Pricing() {
               <Price value={naira(priceFor(p.annual, cycle))} period={period} />
               <p className="-mt-1.5 text-caption text-muted">Excludes VAT</p>
               <p className="text-body-sm text-ink-2">{p.tagline}</p>
-              <Button href={site.signUpUrl} variant={p.highlighted ? "primary" : "secondary"} className="w-full">
+              <DemoButton plan={planId(p.name)} variant={p.highlighted ? "primary" : "secondary"} className="w-full">
                 {site.ctaLabel}
-              </Button>
+              </DemoButton>
             </div>
             <ul className="flex flex-col gap-2.5 px-6 py-[22px]">
               {p.features.map((f) => (

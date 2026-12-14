@@ -48,4 +48,12 @@ at every size.
 ## Content to replace before launch
 
 - Quick service is hidden, not deleted: remove `hidden` in `kitchen-types.tsx` and add the footer link back.
-- Sign-in/sign-up/setup links point to `/sign-in`, `/sign-up`, `/book-setup`; footer company and legal pages are not built.
+- Footer company and legal pages (`/about`, `/careers`, `/contact`, `/privacy`, `/terms`, `/cookies`) are not built.
+
+## Demo booking popup
+
+Every main button opens `components/demo/demo-dialog.tsx` (call `openDemo({ plan })` to open it from elsewhere).
+Options, validation, payload and submission live in `lib/demo-request.ts`; the API contract is in `docs/demo-request-api.md`.
+
+- Set `NEXT_PUBLIC_DEMO_REQUEST_URL` at build time to send bookings. Without it, the live site shows an error instead of a false confirmation.
+- `pnpm dev` uses a mock when no URL is set. For local production builds, set `NEXT_PUBLIC_DEMO_REQUEST_MOCK=true` in `.env.local`.
