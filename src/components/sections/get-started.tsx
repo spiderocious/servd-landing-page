@@ -23,7 +23,6 @@ function SnapProgress() {
       <div className="flex items-center gap-2.5">
         <span className="grid size-[30px] shrink-0 place-items-center rounded-[9px] bg-brand text-white"><Icon name="camera" strokeWidth={1.8} /></span>
         <span className="min-w-0 flex-1 text-label font-medium text-ink">Reading your menu</span>
-        <span className="text-caption whitespace-nowrap text-muted">Sample</span>
       </div>
       <div className="relative h-2 w-full overflow-hidden rounded-full bg-brand-tint">
         <span className="absolute inset-0 origin-left animate-fill-bar rounded-full bg-gradient-to-r from-[#1f3b8a] to-brand-sky" />
@@ -120,7 +119,7 @@ export function GetStarted() {
                 </span>
               ))}
             </div>
-            <span className="text-body-sm text-ink-2">Setup team · sample names</span>
+            <span className="text-body-sm text-ink-2">Setup team</span>
           </div>
           <Button href="/book-setup" variant="dark" arrow>
             Book a setup call

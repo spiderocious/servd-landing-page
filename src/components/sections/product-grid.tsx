@@ -392,8 +392,6 @@ export function ProductGrid() {
           </Card>
         </Reveal>
       </div>
-
-      <p className="text-right text-caption text-muted">Names, figures and dishes shown are sample data.</p>
     </section>
   );
 }

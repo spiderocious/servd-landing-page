@@ -128,10 +128,7 @@ function Waterfall() {
           </div>
         </div>
       ))}
-      <div className="flex justify-between border-t border-line pt-2.5 text-label font-medium whitespace-nowrap text-ink">
-        <span>Payout · Mon 7 Dec</span>
-        <span>Sample</span>
-      </div>
+      <p className="border-t border-line pt-2.5 text-label font-medium whitespace-nowrap text-ink">Payout · Mon 7 Dec</p>
     </motion.div>
   );
 }

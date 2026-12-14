@@ -150,10 +150,6 @@ export function ProductPreview() {
             </div>
           </div>
         </div>
-
-        <span className="absolute bottom-[13px] right-[15px] rounded-full bg-white/70 px-2.5 py-[3px] text-caption text-brand">
-          Sample data
-        </span>
       </div>
     </section>
   );

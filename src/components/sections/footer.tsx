@@ -62,9 +62,8 @@ export function Footer() {
             </nav>
           ))}
         </div>
-        <div className="flex flex-col gap-2 border-t border-line pt-6 text-caption text-muted sm:flex-row sm:justify-between">
+        <div className="border-t border-line pt-6 text-caption text-muted">
           <p>© 2026 Servd. Lagos, Nigeria.</p>
-          <p>Prices in naira. VAT applies where required.</p>
         </div>
       </div>
     </footer>
