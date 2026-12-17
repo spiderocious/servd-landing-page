@@ -1,124 +1,77 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useId, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { Calendar } from "@/components/demo/calendar";
-import { DEMO_EVENT, type DemoEventDetail } from "@/components/demo/open-demo";
-import { buttonClass } from "@/components/ui/button";
-import { cn } from "@/lib/cn";
+import { DEMO_EVENT } from "@/components/demo/open-demo";
 import {
+  businessTypes,
+  countries,
   emptyValues,
+  fetchOpenTimes,
+  firstBookable,
+  isBookable,
   labelOf,
-  locationCounts,
   longDate,
   meetingModes,
+  needsPhone,
   newRequestId,
-  planOptions,
-  restaurantTypes,
-  stepWithError,
+  readPhone,
+  shortDate,
+  stepOf,
   submitDemoRequest,
-  tableCounts,
   timeSlots,
   todayInLagos,
   toPayload,
-  validateStep,
+  validate,
   type DemoErrors,
+  type DemoField,
   type DemoValues,
+  type MeetingMode,
 } from "@/lib/demo-request";
 
-const DONE = 3;
-
-const heading = "text-[22px] leading-[1.25] font-medium tracking-[-0.03em] text-balance outline-none min-[521px]:text-[26px]";
-const subtitle = "text-[15px] leading-[1.55] tracking-[-0.16px] text-ink-2";
-const fieldLabel = "text-[14px] leading-[1.55] font-medium tracking-[-0.16px] text-ink";
-const errorText = "text-[12.5px] leading-[1.55] tracking-[-0.16px] text-[#d0442b]";
-
-const copy = [
-  {
-    title: "Book a free Servd demo",
-    body: "A 30-minute walkthrough of QR ordering, kitchen screens and payouts, set up around your restaurant.",
-  },
-  { title: "Tell us about your restaurant", body: "So we can show you the parts that matter to you." },
-  { title: "Pick a time", body: "All times are in Lagos time (WAT)." },
-];
+const DONE = 2;
+/** The popup narrows as it goes: calendar, details, thank you. */
+const widths = ["max-w-[780px]", "max-w-[620px]", "max-w-[500px]"];
 
 const problems = {
-  failed: "We couldn't send your request. Check your connection and try again.",
-  slot_taken: "That time has just been taken. Pick another one and try again.",
-  rate_limited: "You've tried a few times in a row. Wait a few minutes, then try again.",
+  failed: "We couldn’t send your request. Check your connection and try again.",
+  rate_limited: "You’ve tried a few times in a row. Wait a few minutes, then try again.",
 };
 
-/** 16px on touch screens, because iOS zooms the page into anything smaller. */
+const heading = "text-[24px] leading-[1.2] font-medium tracking-[-0.025em] outline-none pr-9";
+const lead = "text-[16px] leading-normal text-pretty text-ink-2";
+const label = "text-[15px] font-medium";
+const errorText = "text-[14px] leading-[1.4] text-error";
 const control =
-  "min-h-[46px] w-full rounded-xl border border-line bg-panel px-3.5 text-[16px] text-ink transition-[border-color,box-shadow] duration-200 pointer-fine:text-[14px] placeholder:text-[#757575] focus:border-brand focus:shadow-[0_0_0_3px_rgba(107,143,242,0.3)] focus:outline-none aria-invalid:border-[#d0442b]";
+  "box-border min-h-12 w-full rounded-[14px] border bg-white px-3.5 text-[16px] text-ink placeholder:text-[#6f7687] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+const line = (bad?: string) => (bad ? "border-error-line" : "border-field");
 
 type ControlProps = { id: string; "aria-invalid"?: true; "aria-describedby"?: string };
 
-function Field({ label, hint, error, children }: { label: string; hint?: string; error?: string; children: (p: ControlProps) => ReactNode }) {
+function Field({ text, error, wide, children }: { text: string; error?: string; wide?: boolean; children: (p: ControlProps) => ReactNode }) {
   const id = useId();
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={id} className={fieldLabel}>
-        {label} {hint && <span className="text-[11.7px] font-normal text-muted">{hint}</span>}
+    <div className={`flex min-w-0 flex-col gap-[7px] ${wide ? "col-span-full" : ""}`}>
+      <label htmlFor={id} className={label}>
+        {text}
       </label>
       {children({ id, ...(error && { "aria-invalid": true, "aria-describedby": `${id}-error` }) })}
       {error && (
-        <p id={`${id}-error`} className={errorText}>
+        <span id={`${id}-error`} className={errorText}>
           {error}
-        </p>
+        </span>
       )}
     </div>
   );
 }
 
-function SelectField({
-  label,
-  error,
-  placeholder,
-  options,
-  value,
-  required,
-  onChange,
-}: {
-  label: string;
-  error?: string;
-  placeholder?: string;
-  options: { value: string; label: string }[];
-  value: string;
-  required?: boolean;
-  onChange: (value: string) => void;
-}) {
+function Chevron() {
   return (
-    <Field label={label} error={error}>
-      {(p) => (
-        <span className="relative block">
-          <select {...p} value={value} required={required} onChange={(e) => onChange(e.target.value)} className={cn(control, "cursor-pointer appearance-none pr-10")}>
-            {placeholder && <option value="">{placeholder}</option>}
-            {options.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-muted">
-            <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </span>
-      )}
-    </Field>
+    <svg aria-hidden width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#565b68" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="pointer-events-none absolute top-[17px] right-4">
+      <path d="M3 5l4 4 4-4" />
+    </svg>
   );
-}
-
-/**
- * First field with a mouse. The heading on touch, so the keyboard doesn't jump up, and on the
- * calendar step, where a focus ring on a day looks like a day already chosen.
- */
-function focusStep(root: HTMLElement | null) {
-  if (!root) return;
-  root.scrollTop = 0;
-  const field = matchMedia("(pointer: fine)").matches && !root.querySelector("[data-day]") ? root.querySelector<HTMLElement>("input, select") : null;
-  (field ?? root.querySelector<HTMLElement>("h2"))?.focus({ preventScroll: true });
 }
 
 /** Booking popup. Mounted once in the layout and opened with `openDemo()`. */
@@ -127,56 +80,95 @@ export function DemoDialog() {
   const body = useRef<HTMLDivElement>(null);
   const requestId = useRef("");
   const titleId = useId();
-  const dayId = useId();
+  const timeId = useId();
+  const calendarId = useId();
 
   const [today, setToday] = useState("");
+  const [opens, setOpens] = useState(0);
   const [step, setStep] = useState(0);
   const [values, setValues] = useState<DemoValues>(emptyValues);
   const [errors, setErrors] = useState<DemoErrors>({});
   const [status, setStatus] = useState<"idle" | "sending" | keyof typeof problems>("idle");
+  /** Bumped to check the open times again, after a time turns out to be taken. */
+  const [recheck, setRecheck] = useState(0);
+  /** The open times for one day, from the backend. `times` is null when they couldn't be loaded. */
+  const [openTimes, setOpenTimes] = useState<{ key: string; times: string[] | null } | null>(null);
 
   const done = step === DONE;
   const sending = status === "sending";
+  const phone = readPhone(values.code, values.phone);
+
+  const focusHeading = () => {
+    if (body.current) body.current.scrollTop = 0;
+    dialog.current?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+  };
 
   useEffect(() => {
-    const onOpen = (e: Event) => {
+    const onOpen = () => {
       const el = dialog.current;
       if (!el || el.open) return;
-      const { plan } = (e as CustomEvent<DemoEventDetail>).detail;
+      const now = todayInLagos();
       flushSync(() => {
-        setToday(todayInLagos());
+        setToday(now);
+        setOpens((n) => n + 1);
         // Closing part-way keeps what was typed. A finished booking starts fresh.
+        const base = done ? emptyValues : values;
         if (done) {
-          setStep(0);
-          setStatus("idle");
           requestId.current = "";
+          setStep(0);
         }
-        setValues((v) => {
-          const base = done ? emptyValues : v;
-          return plan ? { ...base, plan } : base;
-        });
+        setStatus("idle");
+        setErrors({});
+        setValues({ ...base, date: base.date && isBookable(base.date, now) ? base.date : firstBookable(now) });
       });
       el.showModal();
-      focusStep(body.current);
+      focusHeading();
     };
     window.addEventListener(DEMO_EVENT, onOpen);
     return () => window.removeEventListener(DEMO_EVENT, onOpen);
-  }, [done]);
+  }, [done, values]);
+
+  const timesKey = `${values.date}#${opens}#${recheck}`;
+  const checking = step === 0 && openTimes?.key !== timesKey;
+  const isOpen = (t: string) => !openTimes?.times || openTimes.times.includes(t);
+  const noTimes = !checking && openTimes?.times?.length === 0;
+
+  // Which times are still free on the chosen day. A time booked meanwhile is caught by the booking's 409.
+  useEffect(() => {
+    if (step !== 0 || !values.date) return;
+    const date = values.date;
+    const stop = new AbortController();
+    fetchOpenTimes(date, stop.signal).then((times) => {
+      if (stop.signal.aborted) return;
+      setOpenTimes({ key: timesKey, times });
+      setValues((v) => {
+        if (!times || v.date !== date || !v.time || times.includes(v.time)) return v;
+        requestId.current = "";
+        return { ...v, time: "" };
+      });
+    });
+    return () => stop.abort();
+  }, [step, values.date, timesKey]);
 
   const goTo = (next: number, found: DemoErrors = {}) => {
     flushSync(() => {
       setStep(next);
       setErrors(found);
-      setStatus("idle");
     });
-    focusStep(body.current);
+    focusHeading();
   };
 
-  const set = (key: keyof DemoValues) => (value: string) => {
+  const set = (key: DemoField) => (value: string) => {
     setValues((v) => ({ ...v, [key]: value }));
     setErrors((e) => ({ ...e, [key]: undefined }));
     requestId.current = ""; // changed details are a new request; an unchanged retry keeps its id
     if (!sending) setStatus("idle");
+  };
+
+  /** Focuses the first field with a problem, or the first time slot. */
+  const focusProblem = (found: DemoErrors) => {
+    const target = found.time || found.date ? "[data-slot]:not(:disabled)" : "[aria-invalid]";
+    body.current?.querySelector<HTMLElement>(target)?.focus();
   };
 
   const onSubmit = async (e: FormEvent) => {
@@ -184,23 +176,29 @@ export function DemoDialog() {
     if (sending) return;
     if (done) return dialog.current?.close();
 
-    const found = validateStep(step, values);
+    const found = validate(step, values);
     if (Object.keys(found).length) {
       flushSync(() => setErrors(found));
-      const target = found.date ? '[data-day][tabindex="0"]' : "[aria-invalid]";
-      body.current?.querySelector<HTMLElement>(target)?.focus();
-      return;
+      return focusProblem(found);
     }
-    if (step < 2) return goTo(step + 1);
+    if (step === 0) return goTo(1);
 
     requestId.current ||= newRequestId();
     setStatus("sending");
     const result = await submitDemoRequest(toPayload(values, requestId.current));
+    setStatus("idle");
     if (result.status === "ok") return goTo(DONE);
+    if (result.status === "slot_taken") {
+      setValues((v) => ({ ...v, time: "" }));
+      setRecheck((n) => n + 1);
+      return goTo(0, { time: "That time has just been taken. Pick another." });
+    }
     if (result.status === "invalid") {
       // Also covers a popup left open past midnight, when the chosen day is no longer bookable.
       setToday(todayInLagos());
-      return goTo(stepWithError(result.errors), result.errors);
+      const first = Object.keys(result.errors)[0] as DemoField;
+      goTo(stepOf(first), result.errors);
+      return focusProblem(result.errors);
     }
     setStatus(result.status);
   };
@@ -212,15 +210,20 @@ export function DemoDialog() {
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) e.currentTarget.close();
   };
 
-  const summary = done
-    ? [
-        ["Restaurant", values.restaurant],
-        ["Type", [labelOf(restaurantTypes, values.type), values.tables && `${labelOf(tableCounts, values.tables)} tables`].filter(Boolean).join(" · ")],
-        ["When", `${longDate(values.date)}, ${labelOf(timeSlots, values.time)} WAT`],
-        ["How", labelOf(meetingModes, values.mode)],
-        ["Plan", labelOf(planOptions, values.plan) || "Not sure yet"],
-      ]
-    : [];
+  const time = labelOf(timeSlots, values.time);
+  const firstName = values.name.trim().split(/\s+/)[0] || "friend";
+  const how: Record<MeetingMode, string> = {
+    phone_call: `We’ll call ${phone.pretty}`,
+    whatsapp: `We’ll message ${phone.pretty} on WhatsApp`,
+    video_call: `We’ll send a video link to ${values.email.trim()}`,
+    email: `We’ll write to ${values.email.trim()}`,
+  };
+  const doneText = `${how[values.mode]}${values.mode === "video_call" ? " for " : " on "}${values.date && longDate(values.date)} at ${time}. If service gets busy, we’re happy to move it.`;
+  const timeHint =
+    errors.time ??
+    errors.date ??
+    (checking ? "Checking which times are free…" : noTimes ? "Every time on this day is booked. Pick another day." : undefined);
+  const timeHintIsProblem = Boolean(errors.time ?? errors.date ?? noTimes);
 
   return (
     <dialog
@@ -228,129 +231,225 @@ export function DemoDialog() {
       aria-labelledby={titleId}
       onClick={onDialogClick}
       {...{ closedby: "any" }}
-      className="demo-dialog m-auto max-h-[calc(100dvh-32px)] w-[min(560px,100%-32px)] max-w-none flex-col overflow-hidden rounded-3xl border border-line bg-panel p-0 text-ink shadow-[0_40px_80px_-30px_rgba(13,23,53,0.6)] open:flex"
+      className={`book-dialog m-auto outline-none box-border max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] flex-col overflow-hidden rounded-[28px] border border-[#dde1ec] bg-white p-0 text-ink shadow-[0_24px_70px_rgba(20,28,60,0.16)] open:flex max-[480px]:mb-2.5 max-[480px]:max-h-[calc(100dvh-20px)] max-[480px]:w-[calc(100%-20px)] ${widths[step]}`}
     >
-      <div className="flex shrink-0 items-center gap-3 px-6 pt-5">
-        <Image src="/brand/servd-logo.svg" alt="Servd" width={104} height={24} className="h-[22px] w-auto" />
-        {/* Read out with the heading instead, so it is hidden here. */}
-        <span aria-hidden className="text-[13px] leading-[1.55] tracking-[-0.16px] text-muted">
-          {done ? "All set" : `Step ${step + 1} of 3`}
-        </span>
-        <button type="button" aria-label="Close" onClick={() => dialog.current?.close()} className="ml-auto grid size-10 place-items-center rounded-full border border-line transition-colors hover:bg-soft">
-          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
-            <path d="M2 2l10 10M12 2 2 12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
-        </button>
-      </div>
-      <div aria-hidden className="mx-6 mt-4 h-1 shrink-0 overflow-hidden rounded-full bg-soft">
-        <div
-          className="h-full rounded-full bg-gradient-to-r from-brand to-brand-sky transition-[width] duration-500 ease-out-expo"
-          style={{ width: `${Math.min(100, ((step + 1) / 3) * 100)}%` }}
-        />
-      </div>
+      <button
+        type="button"
+        aria-label="Close"
+        onClick={() => dialog.current?.close()}
+        className="absolute top-[18px] right-3 z-10 flex size-11 cursor-pointer items-center justify-center rounded-full bg-white text-ink"
+      >
+        <svg aria-hidden width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+          <path d="M3 3l12 12M15 3L3 15" />
+        </svg>
+      </button>
 
-      <form noValidate onSubmit={onSubmit} aria-labelledby={titleId} className="flex min-h-0 flex-col">
-        <div ref={body} className="min-h-0 overflow-y-auto overscroll-contain p-6">
-          <div key={step} className="flex animate-step-in flex-col gap-[18px]">
-            {done ? (
-              <div className="flex flex-col items-center gap-3 pt-3 pb-1 text-center">
-                <span className="grid size-[72px] place-items-center rounded-full bg-positive-bg text-positive">
-                  <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden>
-                    <path d="M8 18l6 6 12-14" pathLength={1} className="animate-draw-check" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray={1} />
-                  </svg>
+      <form noValidate onSubmit={onSubmit} aria-labelledby={titleId} className="flex min-h-0 flex-1 flex-col">
+        <div ref={body} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          {step === 0 && today && (
+            <div className="grid grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] max-[760px]:flex max-[760px]:flex-col">
+              <div className="box-border bg-[#e9edf8] px-6 pt-5 pb-[22px] max-[760px]:order-3 max-[760px]:px-4 max-[760px]:pt-3 max-[760px]:pb-3.5 max-[480px]:px-2 max-[480px]:pt-2.5 max-[480px]:pb-3">
+                <span id={calendarId} className="sr-only">
+                  Day
                 </span>
-                <h2 id={titleId} tabIndex={-1} className={heading}>
-                  Your demo request is in
-                </h2>
-                <p className={cn(subtitle, "max-w-full [overflow-wrap:anywhere]")}>
-                  Thanks, {values.name.trim().split(/\s+/)[0]}. We&apos;ll confirm by email at {values.email.trim()} before the call.
-                </p>
-                <dl className="w-full rounded-2xl border border-line px-4 py-1.5 text-left text-[14px] leading-[1.55] tracking-[-0.16px]">
-                  {summary.map(([label, value]) => (
-                    <div key={label} className="flex justify-between gap-4 border-b border-line py-2.5 last:border-0">
-                      <dt className="text-ink-2">{label}</dt>
-                      <dd className="min-w-0 text-right font-medium [overflow-wrap:anywhere]">{value}</dd>
-                    </div>
-                  ))}
-                </dl>
+                <Calendar key={`${today}-${opens}`} today={today} value={values.date} onChange={set("date")} labelledBy={calendarId} />
               </div>
-            ) : (
+              <div className="box-border flex flex-col gap-2.5 p-7 max-[760px]:contents">
+                <h2 id={titleId} tabIndex={-1} className={`${heading} max-[760px]:order-1 max-[760px]:mx-6 max-[760px]:mt-7 max-[760px]:pr-11 max-[480px]:mx-5 max-[480px]:mt-6`}>
+                  Let’s find a good day to talk
+                </h2>
+                <p className={`${lead} max-[760px]:order-2 max-[760px]:mx-6 max-[760px]:mt-2 max-[760px]:mb-[18px] max-[480px]:mx-5 max-[480px]:mb-4`}>
+                  We’ll show you Servd and answer your questions. There’s no pressure to sign up.
+                </p>
+                <div className="mt-auto flex flex-col gap-2.5 pt-3.5 max-[760px]:order-4 max-[760px]:m-0 max-[760px]:px-6 max-[760px]:pt-[18px] max-[760px]:pb-3 max-[480px]:px-5 max-[480px]:pt-4 max-[480px]:pb-2.5">
+                  <span id={timeId} className={label}>
+                    Times on {values.date && longDate(values.date)}
+                  </span>
+                  <div role="group" aria-labelledby={timeId} aria-describedby={`${timeId}-hint`} className="grid grid-cols-2 gap-2 max-[760px]:grid-cols-4">
+                    {timeSlots.map((t) => {
+                      const on = values.time === t.value;
+                      const taken = !checking && !isOpen(t.value);
+                      return (
+                        <button
+                          key={t.value}
+                          type="button"
+                          data-slot
+                          aria-pressed={on}
+                          disabled={checking || taken}
+                          onClick={() => set("time")(t.value)}
+                          className={`min-h-11 cursor-pointer rounded-xl border text-[15px] font-medium tabular-nums transition-opacity disabled:cursor-default ${on ? "border-brand bg-[#e9edf8]" : "border-field bg-white"} ${checking ? "opacity-50" : ""} ${taken ? "border-transparent bg-[#f1f3f7] text-ink-3 line-through" : ""}`}
+                        >
+                          {t.label}
+                          {taken && <span className="sr-only">, booked</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <span id={`${timeId}-hint`} role="status" className={`min-h-5 text-[14px] leading-[1.4] ${timeHintIsProblem ? "text-error" : "text-ink-2"}`}>
+                    {timeHint ?? "Lagos time"}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {step === 1 && (
+            <div className="fade-in flex flex-col gap-5 p-7 max-[480px]:px-5 max-[480px]:py-6">
               <div className="flex flex-col gap-2">
                 <h2 id={titleId} tabIndex={-1} className={heading}>
-                  {copy[step].title}
-                  <span className="sr-only">, step {step + 1} of 3</span>
+                  Tell us a little about your place
                 </h2>
-                <p className={subtitle}>{copy[step].body}</p>
+                <p className={lead}>So we can come prepared and keep it useful for you.</p>
               </div>
-            )}
-
-            {step === 0 && (
-              <>
-                <div className="grid gap-[18px] min-[521px]:grid-cols-2 min-[521px]:gap-3">
-                  <Field label="Your name" error={errors.name}>
-                    {(p) => <input {...p} name="name" autoComplete="name" required maxLength={100} placeholder="Adaeze Okafor" value={values.name} onChange={(e) => set("name")(e.target.value)} className={control} />}
-                  </Field>
-                  <Field label="Restaurant name" error={errors.restaurant}>
-                    {(p) => <input {...p} name="restaurant" autoComplete="organization" required maxLength={120} placeholder="Peppersoup Villa" value={values.restaurant} onChange={(e) => set("restaurant")(e.target.value)} className={control} />}
-                  </Field>
-                </div>
-                <Field label="Work email" error={errors.email}>
-                  {(p) => <input {...p} name="email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false} required maxLength={254} placeholder="you@restaurant.com" value={values.email} onChange={(e) => set("email")(e.target.value)} className={control} />}
+              <div className="grid grid-cols-2 items-start gap-x-4 gap-y-[18px] max-[480px]:grid-cols-1">
+                <Field text="Full name" error={errors.name}>
+                  {(p) => <input {...p} type="text" autoComplete="name" maxLength={100} placeholder="Ada Okafor" value={values.name} onChange={(e) => set("name")(e.target.value)} className={`${control} ${line(errors.name)}`} />}
                 </Field>
-                <Field label="Phone number" hint="(optional, for WhatsApp reminders)" error={errors.phone}>
-                  {(p) => <input {...p} name="phone" type="tel" autoComplete="tel" maxLength={30} placeholder="0803 000 0000" value={values.phone} onChange={(e) => set("phone")(e.target.value)} className={control} />}
-                </Field>
-              </>
-            )}
-
-            {step === 1 && (
-              <div className="grid gap-[18px] min-[521px]:grid-cols-2 min-[521px]:gap-x-3">
-                <SelectField label="What kind of place is it?" placeholder="Select one" options={restaurantTypes} required value={values.type} onChange={set("type")} error={errors.type} />
-                <SelectField label="How many tables?" placeholder="Select one" options={tableCounts} value={values.tables} onChange={set("tables")} />
-                <SelectField label="Locations" options={locationCounts} value={values.locations} onChange={set("locations")} />
-                <SelectField label="Plan you're looking at" placeholder="Not sure yet" options={planOptions} value={values.plan} onChange={set("plan")} />
-              </div>
-            )}
-
-            {step === 2 && (
-              <>
-                <div className="flex flex-col gap-2">
-                  <span id={dayId} className={fieldLabel}>
-                    Day
-                  </span>
-                  <Calendar today={today} value={values.date} onChange={set("date")} labelledBy={dayId} errorId={errors.date && `${dayId}-error`} />
-                  {errors.date && (
-                    <p id={`${dayId}-error`} className={errorText}>
-                      {errors.date}
-                    </p>
+                <Field text="Email" error={errors.email}>
+                  {(p) => (
+                    <input
+                      {...p}
+                      type="email"
+                      autoComplete="email"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      maxLength={254}
+                      placeholder="ada@yourplace.com"
+                      value={values.email}
+                      onChange={(e) => set("email")(e.target.value)}
+                      className={`${control} ${line(errors.email)}`}
+                    />
                   )}
-                </div>
-                <div className="grid gap-[18px] min-[521px]:grid-cols-2 min-[521px]:gap-3">
-                  <SelectField label="Time" placeholder="Select a time" options={timeSlots} required value={values.time} onChange={set("time")} error={errors.time} />
-                  <SelectField label="How should we meet?" options={meetingModes} value={values.mode} onChange={set("mode")} />
-                </div>
-              </>
-            )}
-          </div>
+                </Field>
+                <Field text="Type of business" error={errors.type}>
+                  {(p) => (
+                    <div className="relative">
+                      <select {...p} value={values.type} onChange={(e) => set("type")(e.target.value)} className={`${control} ${line(errors.type)} cursor-pointer appearance-none pr-10`}>
+                        <option value="">Choose one</option>
+                        {businessTypes.map((b) => (
+                          <option key={b.value} value={b.value}>
+                            {b.label}
+                          </option>
+                        ))}
+                      </select>
+                      <Chevron />
+                    </div>
+                  )}
+                </Field>
+                <Field text="Number of tables" error={errors.tables}>
+                  {(p) => (
+                    <input {...p} type="text" inputMode="numeric" maxLength={4} placeholder="18" value={values.tables} onChange={(e) => set("tables")(e.target.value)} className={`${control} ${line(errors.tables)}`} />
+                  )}
+                </Field>
+                <Field text="Locations" error={errors.locations} wide>
+                  {(p) => (
+                    <input {...p} type="text" maxLength={200} placeholder="Lekki, Ikeja" value={values.locations} onChange={(e) => set("locations")(e.target.value)} className={`${control} ${line(errors.locations)}`} />
+                  )}
+                </Field>
+                <Field text="How should we reach you?" error={errors.mode} wide={!needsPhone(values.mode)}>
+                  {(p) => (
+                    <div className="relative">
+                      <select {...p} value={values.mode} onChange={(e) => set("mode")(e.target.value)} className={`${control} ${line(errors.mode)} cursor-pointer appearance-none pr-10`}>
+                        {meetingModes.map((m) => (
+                          <option key={m.value} value={m.value}>
+                            {m.label}
+                          </option>
+                        ))}
+                      </select>
+                      <Chevron />
+                    </div>
+                  )}
+                </Field>
+                {needsPhone(values.mode) && (
+                  <Field text={values.mode === "whatsapp" ? "WhatsApp number" : "Phone number"} error={errors.phone}>
+                    {(p) => (
+                      <div
+                        className={`flex rounded-[14px] border bg-white focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent ${line(errors.phone)}`}
+                      >
+                        <div className="relative flex flex-none items-center gap-[7px] border-r border-line pr-[11px] pl-3.5 text-[16px] tabular-nums">
+                          <span aria-hidden>+{values.code}</span>
+                          <svg aria-hidden width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="#565b68" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M3 5l4 4 4-4" />
+                          </svg>
+                          <select
+                            aria-label="Country code"
+                            value={values.code}
+                            onChange={(e) => set("code")(e.target.value)}
+                            className="absolute inset-0 size-full cursor-pointer text-[16px] opacity-0"
+                          >
+                            {countries.map((c) => (
+                              <option key={c.code} value={c.code}>
+                                {c.label} +{c.code}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <input
+                          {...p}
+                          type="tel"
+                          inputMode="tel"
+                          autoComplete="tel-national"
+                          maxLength={30}
+                          placeholder={values.code === "234" ? "803 000 0000" : "Your number"}
+                          value={values.phone}
+                          onChange={(e) => set("phone")(e.target.value)}
+                          className="box-border min-h-[46px] min-w-0 flex-1 rounded-r-[13px] bg-transparent px-3 text-[16px] text-ink outline-none placeholder:text-[#6f7687]"
+                        />
+                      </div>
+                    )}
+                  </Field>
+                )}
+              </div>
+            </div>
+          )}
+
+          {done && (
+            <div className="fade-in flex flex-col gap-2.5 px-7 pt-8 pb-[30px] max-[480px]:px-5 max-[480px]:py-6">
+              <h2 id={titleId} tabIndex={-1} className={heading}>
+                Thank you, {firstName}. We’ll talk soon
+              </h2>
+              <p className={`${lead} [overflow-wrap:anywhere]`}>{doneText}</p>
+              <dl className="mt-3.5 border-t border-[#e6e9f2]">
+                {[
+                  ["Business", labelOf(businessTypes, values.type)],
+                  ["Tables", values.tables.trim()],
+                  ["Locations", values.locations.trim()],
+                ].map(([k, v]) => (
+                  <div key={k} className="flex justify-between gap-6 border-b border-[#e6e9f2] py-3 text-[16px]">
+                    <dt className="flex-none text-ink-2">{k}</dt>
+                    <dd className="min-w-0 text-right [overflow-wrap:anywhere]">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
         </div>
 
-        <div className="shrink-0 px-6 pb-6">
-          <p role="alert" className="text-body-sm text-[#d0442b] not-empty:pb-3">
-            {status === "idle" || status === "sending" ? null : problems[status]}
+        <div className="flex flex-none flex-wrap items-center justify-between gap-3 border-t border-[#e6e9f2] bg-[#fafbfd] py-4 pr-4 pl-7 max-[480px]:gap-2 max-[480px]:py-3 max-[480px]:pr-3 max-[480px]:pl-5">
+          <p role="alert" className="w-full text-[14px] leading-[1.4] text-error empty:hidden">
+            {status === "failed" || status === "rate_limited" ? problems[status] : null}
           </p>
-          <div className="flex items-center justify-between gap-2.5">
-            {step > 0 && !done && (
-              <button type="button" disabled={sending} onClick={() => goTo(step - 1)} className={buttonClass("secondary", "min-h-11 py-0 tracking-normal")}>
+          <span className="text-[16px] leading-[1.3] font-medium whitespace-nowrap">
+            {values.date && shortDate(values.date)}
+            {values.time && `, ${time}`}
+          </span>
+          <div className="ml-auto flex gap-2">
+            {step === 1 && (
+              <button
+                type="button"
+                disabled={sending}
+                onClick={() => goTo(0)}
+                className="min-h-[46px] cursor-pointer rounded-[14px] border border-field bg-white px-4 text-[16px] font-medium text-ink"
+              >
                 Back
               </button>
             )}
-            <button type="submit" aria-disabled={sending} className={buttonClass("primary", "ml-auto min-h-11 py-0 tracking-normal aria-disabled:opacity-70")}>
-              {done ? "Done" : sending ? "Sending…" : step === 2 ? "Book my demo" : "Continue"}
-              {!done && !sending && (
-                <span aria-hidden className="transition-transform duration-300 ease-out-expo group-hover/btn:translate-x-[3px]">
-                  →
-                </span>
-              )}
+            <button
+              type="submit"
+              aria-disabled={sending}
+              className="min-h-[46px] cursor-pointer rounded-[14px] bg-brand px-5 text-[16px] font-medium text-white transition-colors hover:bg-brand-hover aria-disabled:opacity-70"
+            >
+              {done ? "Done" : sending ? "Sending…" : step === 1 ? "Book my demo" : "Continue"}
             </button>
           </div>
         </div>
@@ -358,3 +457,4 @@ export function DemoDialog() {
     </dialog>
   );
 }
+

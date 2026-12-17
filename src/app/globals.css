@@ -1,175 +1,150 @@
 @import "tailwindcss";
+@import "./scenes.css";
+@import "./footer-art.css";
 
 /*
- * Servd design tokens — mirrored 1:1 from the Figma variables
- * (file "Servd · Landing page"). Light mode only.
- *
- * Figma letter-spacing is in percent, so tracking is expressed in `em`.
- * Display sizes are fluid: they hit the exact Figma size at ≥1200px wide
- * and scale down smoothly for tablet and mobile.
+ * Servd design tokens, from the "Servd landing page" design canvas ("Landing page, simpler").
+ * Light mode only.
  */
 @theme {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 
   /* Colour */
-  --color-ink: #1f1d1a; /* color/text/primary */
-  --color-ink-2: #5e5c57; /* color/text/secondary */
-  --color-muted: #86847f; /* color/text/muted */
-  --color-ghost: #d6d5d2; /* statement tail */
-  --color-line: #e1e0dc; /* color/border/subtle */
-  --color-panel: #ffffff; /* color/panel/bg */
-  --color-soft: #f4f3f0; /* color/page/soft */
-  --color-chrome: #f7f7f5; /* app chrome grey */
-  --color-brand: #1e3a8a; /* color/brand/primary */
-  --color-brand-deep: #0d1735; /* color/brand/deep */
-  --color-brand-sky: #6b8ff2; /* color/brand/sky */
-  --color-brand-tint: #eef2fc; /* color/brand/tint */
-  --color-badge: #dce6fb; /* color/badge/bg */
-  --color-on-dark-muted: #b9c3e0; /* color/on-dark/muted */
-  --color-positive: #1f7a4a; /* color/status/positive */
-  --color-positive-bg: #dff3e7; /* color/status/positive-bg */
-
-  /* Type scale — Figma text styles */
-  --text-hero: clamp(3.25rem, 8.667vw, 6.5rem); /* Display/Hero 104 */
-  --text-hero--line-height: 0.923;
-  --text-hero--letter-spacing: -0.045em;
-
-  --text-statement: clamp(2rem, 5vw, 3.75rem); /* Heading/Statement 60 */
-  --text-statement--line-height: 1.1;
-  --text-statement--letter-spacing: -0.04em;
-
-  --text-h2: clamp(2.25rem, 4.667vw, 3.5rem); /* Heading/H2 56 */
-  --text-h2--line-height: 1.0357;
-  --text-h2--letter-spacing: -0.035em;
-
-  --text-price: 2.5rem; /* Number/Price 40 */
-  --text-price--line-height: 2.75rem;
-  --text-price--letter-spacing: -0.04em;
-
-  --text-h4: 1.75rem; /* Heading/H4 28 */
-  --text-h4--line-height: 2rem;
-  --text-h4--letter-spacing: -0.025em;
-
-  --text-stat: 1.375rem; /* Number/Stat 22 */
-  --text-stat--line-height: 1.625rem;
-  --text-stat--letter-spacing: -0.03em;
-
-  --text-h3: 1.25rem; /* Heading/H3 20 */
-  --text-h3--line-height: 1.5625rem;
-  --text-h3--letter-spacing: -0.02em;
-
-  --text-body-lg: 1.125rem; /* Body/Large 18 */
-  --text-body-lg--line-height: 1.75rem;
-  --text-body-lg--letter-spacing: -0.01em;
-
-  --text-body: 1rem; /* Body/Default 16 */
-  --text-body--line-height: 1.5625rem;
-  --text-body--letter-spacing: -0.01em;
-
-  --text-button: 0.9375rem; /* Label/Button 15 */
-  --text-button--line-height: 1.25rem;
-  --text-button--letter-spacing: -0.005em;
-
-  --text-body-sm: 0.875rem; /* Body/Small 14 */
-  --text-body-sm--line-height: 1.3125rem;
-  --text-body-sm--letter-spacing: -0.005em;
-
-  --text-label: 0.8125rem; /* Label/Strong 13 */
-  --text-label--line-height: 1.125rem;
-  --text-label--letter-spacing: -0.005em;
-
-  --text-caption: 0.75rem; /* Body/Caption 12 */
-  --text-caption--line-height: 1rem;
-  --text-caption--letter-spacing: 0;
-
-  /* Brand gradients used on several surfaces */
-  --gradient-sky: linear-gradient(
-    151deg,
-    #f5f7ff 12.6%,
-    #ccdbfc 39.3%,
-    #6b8ff2 66.7%
-  );
+  --color-ink: #14171f; /* text */
+  --color-ink-2: #565b68; /* secondary text */
+  --color-ink-3: #6a7080; /* inactive tab */
+  --color-line: #e3e6ee; /* dividers */
+  --color-field: #d5dae8; /* input borders */
+  --color-panel: #ffffff;
+  --color-brand: #1e3a8a; /* navy */
+  --color-brand-hover: #16296a;
+  --color-brand-mist: #e4e9f7; /* scene cards */
+  --color-brand-tint: #e9eefc; /* quantity buttons, progress tracks */
+  --color-accent: #ff5a1f; /* orange */
+  --color-charcoal: #1f1f23; /* dark section, plan buttons */
+  --color-charcoal-2: #28282c; /* cards on charcoal */
+  --color-on-dark: #b9b9bf; /* secondary text on charcoal */
+  --color-cream: #f7f7f4; /* pricing background */
+  --color-cream-line: #e2e2dc;
+  --color-cream-ink: #5b5b60;
+  --color-error: #a33a0b;
+  --color-error-line: #c2410c;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-
-  --animate-pulse-ring: pulse-ring 2.4s var(--ease-out-expo) infinite;
-  --animate-now-line: now-line 8s ease-in-out infinite alternate;
-  --animate-snap-scan: snap-scan 4.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-  --animate-snap-item: snap-item 4.5s var(--ease-out-expo) infinite backwards;
-  --animate-fill-bar: fill-bar 4s var(--ease-out-expo) infinite;
-  --animate-step-in: step-in 0.45s var(--ease-out-expo);
-  --animate-draw-check: draw-check 0.8s 0.15s var(--ease-out-expo) backwards;
-
-  /* Elements using these rest in their finished state, so reduced motion shows a complete picture. */
-  @keyframes pulse-ring {
-    from { opacity: 0.9; transform: scale(1); }
-    to { opacity: 0; transform: scale(1.5); }
-  }
-  @keyframes now-line {
-    from { transform: translateX(38%); }
-    to { transform: translateX(62%); }
-  }
-  @keyframes snap-scan {
-    from { transform: translateY(-40px); }
-    to { transform: translateY(182px); }
-  }
-  @keyframes snap-item {
-    0%, 8% { opacity: 0; transform: translateX(-8px); }
-    24%, 88% { opacity: 1; transform: none; }
-    100% { opacity: 0; transform: none; }
-  }
-  @keyframes step-in {
-    from { opacity: 0; transform: translateX(14px); }
-  }
-  @keyframes draw-check {
-    from { stroke-dashoffset: 1; }
-    to { stroke-dashoffset: 0; }
-  }
-  @keyframes fill-bar {
-    0% { opacity: 1; transform: scaleX(0.04); }
-    65%, 88% { opacity: 1; transform: scaleX(1); }
-    100% { opacity: 0; transform: scaleX(1); }
-  }
+  --ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-/* Page container: 1200px content column, 120px gutters at 1440. */
+/* Page column: 1160px with fluid gutters. */
 @utility container-page {
-  width: min(1200px, 100% - 2 * var(--gutter));
+  max-width: 1160px;
   margin-inline: auto;
+  padding-inline: clamp(20px, 4vw, 40px);
 }
 
-/* Scalloped paper edge hanging below a receipt or ticket. Set --torn (colour) and --torn-r (radius). */
-@utility torn-edge {
-  &::after {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    top: calc(100% - 0.5px);
-    height: var(--torn-r, 5px);
-    background: radial-gradient(circle at 50% 0, var(--torn, #fff) calc(var(--torn-r, 5px) - 0.5px), transparent var(--torn-r, 5px)) 0 0 /
-      calc(var(--torn-r, 5px) * 2) 100% repeat-x;
-  }
+/* Section headings share one size. */
+@utility text-section {
+  font-size: clamp(31px, 3.9vw, 52px);
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  font-weight: 500;
+  text-wrap: balance;
 }
 
-/* Booking popup: fades and lifts in and out of the top layer, and keeps the page behind it still. */
+@utility section-gap {
+  padding-top: clamp(64px, 9vw, 136px);
+}
+
 @layer components {
-  .demo-dialog {
+  /* Entrance for the hero, staggered with .d1, .d2, .d3. */
+  .rise {
+    animation: rise-up 0.9s var(--ease-soft) both;
+  }
+  .d1 {
+    animation-delay: 0.12s;
+  }
+  .d2 {
+    animation-delay: 0.24s;
+  }
+  .d3 {
+    animation-delay: 0.38s;
+  }
+  .ken-burns {
+    animation: ken-burns 2.6s var(--ease-soft) both;
+  }
+
+  /* Rises in as it scrolls into view, where scroll-driven animations exist. Elsewhere it simply shows. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .reveal {
+        animation: rise-up linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 70%;
+      }
+    }
+  }
+
+  .fade-in {
+    animation: fade-down 0.35s ease-out;
+  }
+  .land {
+    animation: land 0.6s var(--ease-soft);
+  }
+  .live-dot {
+    animation: ping 1.6s ease-out infinite;
+  }
+  .drift {
+    animation: drift 10s ease-in-out infinite;
+  }
+
+  .lift-btn {
+    transition: transform 0.2s ease;
+    &:hover {
+      transform: translateY(-2px);
+    }
+    &:active {
+      transform: scale(0.97);
+    }
+  }
+
+  /* Hand-drawn ring around the chosen day. */
+  .day-ring path {
+    stroke-dasharray: 100;
+    animation: ring 0.55s ease-out both;
+  }
+
+  /* FAQ */
+  .faq summary {
+    list-style: none;
+    &::-webkit-details-marker {
+      display: none;
+    }
+    svg {
+      transition: transform 0.3s ease;
+    }
+  }
+  .faq[open] summary svg {
+    transform: rotate(180deg);
+  }
+  .faq[open] > p {
+    animation: fade-down 0.35s ease-out;
+  }
+
+  /* Booking popup: a native modal dialog that fades and lifts in. */
+  .book-dialog {
     opacity: 0;
-    transform: translateY(18px) scale(0.98);
+    transform: translateY(16px) scale(0.98);
     overscroll-behavior: contain;
     transition-property: opacity, transform, display, overlay;
-    transition-duration: 0.3s, 0.45s, 0.45s, 0.45s;
-    transition-timing-function: var(--ease-out-expo);
+    transition-duration: 0.25s, 0.4s, 0.4s, 0.4s;
+    transition-timing-function: var(--ease-soft);
     transition-behavior: allow-discrete;
 
     &::backdrop {
-      overflow: hidden;
-      overscroll-behavior: contain;
-      background: rgb(13 23 53 / 0.55);
-      backdrop-filter: blur(6px);
+      background: rgb(238 240 246 / 0.72);
+      backdrop-filter: blur(10px);
       opacity: 0;
       transition-property: opacity, display, overlay;
-      transition-duration: 0.3s;
+      transition-duration: 0.25s;
       transition-behavior: allow-discrete;
     }
 
@@ -182,7 +157,7 @@
     @starting-style {
       &[open] {
         opacity: 0;
-        transform: translateY(18px) scale(0.98);
+        transform: translateY(16px) scale(0.98);
       }
       &[open]::backdrop {
         opacity: 0;
@@ -191,45 +166,95 @@
   }
 }
 
+@keyframes rise-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ken-burns {
+  from {
+    transform: scale(1.1);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes fade-down {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes land {
+  0% {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.95);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(3px) scale(1.01);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes ping {
+  0% {
+    box-shadow: 0 0 0 0 rgb(255 90 31 / 0.6);
+  }
+  100% {
+    box-shadow: 0 0 0 8px rgb(255 90 31 / 0);
+  }
+}
+@keyframes drift {
+  50% {
+    transform: translate(-16px, -12px);
+  }
+}
+@keyframes ring {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 @layer base {
   :root {
-    --gutter: 20px;
     color-scheme: light;
-  }
-  @media (width >= 48rem) {
-    :root {
-      --gutter: 32px;
-    }
-  }
-  @media (width >= 64rem) {
-    :root {
-      --gutter: 40px;
-    }
   }
 
   html {
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
-    scroll-padding-top: 88px;
+    scroll-padding-top: 96px;
   }
 
   body {
     background: var(--color-panel);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-feature-settings: "ss01" 0;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
   }
 
   ::selection {
-    background: var(--color-badge);
+    background: var(--color-brand-tint);
     color: var(--color-brand);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-brand);
+    outline: 2px solid var(--color-accent);
     outline-offset: 3px;
   }
 

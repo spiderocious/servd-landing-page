@@ -1,0 +1,87 @@
+/* Footer dot-grid scenes, ported from the design canvas. Five scenes share a
+   20s loop: each wipes in column by column, holds, then wipes out behind an
+   orange sweep line. Without motion only the first scene (the pot) shows. */
+.ft-dots {
+  position: relative;
+  overflow: hidden;
+  margin: 0 -0.5%;
+}
+.ft-dots svg {
+  display: block;
+  width: 100%;
+}
+.ft-scn,
+.ft-swp {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.ft-scn:not(.n0),
+.ft-swp,
+.ft-st.b {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ft-dots .lid {
+    animation: ft-lid 20s cubic-bezier(0.5, 0, 0.2, 1) infinite;
+  }
+  .ft-scn {
+    animation: ft-scn 20s infinite both;
+  }
+  .ft-tall .ft-scn {
+    animation-name: ft-scn-tall;
+  }
+  .ft-scn.n0 { animation-delay: -0.9s; }
+  .ft-scn.n1 { animation-delay: -16.9s; }
+  .ft-scn.n2 { animation-delay: -12.9s; }
+  .ft-scn.n3 { animation-delay: -8.9s; }
+  .ft-scn.n4 { animation-delay: -4.9s; }
+  .ft-swp {
+    animation: ft-swp 4s infinite;
+  }
+  .ft-tall .ft-swp {
+    animation-name: ft-swp-tall;
+  }
+  .ft-st {
+    animation: ft-st 1s steps(1) infinite;
+  }
+  .ft-st.b {
+    animation-name: ft-st-b;
+  }
+}
+
+@keyframes ft-lid {
+  0%, 5%, 16%, 100% { transform: translateY(0); }
+  8%, 13% { transform: translateY(-1px); }
+}
+@keyframes ft-scn {
+  0% { visibility: visible; clip-path: inset(0 100% 0 0); animation-timing-function: steps(48); }
+  4.5%, 20% { visibility: visible; clip-path: inset(0 0 0 0); animation-timing-function: steps(48); }
+  24.5% { visibility: visible; clip-path: inset(0 0 0 100%); }
+  24.6%, 100% { visibility: hidden; clip-path: inset(0 0 0 100%); }
+}
+@keyframes ft-scn-tall {
+  0% { visibility: visible; clip-path: inset(0 100% 0 0); animation-timing-function: steps(35); }
+  4.5%, 20% { visibility: visible; clip-path: inset(0 0 0 0); animation-timing-function: steps(35); }
+  24.5% { visibility: visible; clip-path: inset(0 0 0 100%); }
+  24.6%, 100% { visibility: hidden; clip-path: inset(0 0 0 100%); }
+}
+@keyframes ft-swp {
+  0%, 77.4% { visibility: hidden; transform: none; }
+  77.5% { visibility: visible; transform: none; animation-timing-function: steps(48); }
+  100% { visibility: visible; transform: translateX(100%); }
+}
+@keyframes ft-swp-tall {
+  0%, 77.4% { visibility: hidden; transform: none; }
+  77.5% { visibility: visible; transform: none; animation-timing-function: steps(35); }
+  100% { visibility: visible; transform: translateX(100%); }
+}
+@keyframes ft-st {
+  0%, 100% { visibility: inherit; }
+  50% { visibility: hidden; }
+}
+@keyframes ft-st-b {
+  0%, 100% { visibility: hidden; }
+  50% { visibility: inherit; }
+}

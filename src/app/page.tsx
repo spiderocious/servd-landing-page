@@ -1,22 +1,16 @@
-import { Features } from "@/components/sections/features";
-import { FinalCta } from "@/components/sections/final-cta";
+import { Faq } from "@/components/sections/faq";
 import { Footer } from "@/components/sections/footer";
-import { GetStarted } from "@/components/sections/get-started";
 import { Hero } from "@/components/sections/hero";
 import { HowItWorks } from "@/components/sections/how-it-works";
 import { KitchenTypes } from "@/components/sections/kitchen-types";
-import { MoneyBento } from "@/components/sections/money-bento";
 import { Nav } from "@/components/sections/nav";
 import { Pricing } from "@/components/sections/pricing";
-import { ProductGrid } from "@/components/sections/product-grid";
-import { ProductPreview } from "@/components/sections/product-preview";
-import { Security } from "@/components/sections/security";
-import { Statement } from "@/components/sections/statement";
+import { Product } from "@/components/sections/product";
 import { structuredData } from "@/lib/structured-data";
 
 export default function Home() {
   return (
-    <>
+    <div id="top">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
@@ -24,19 +18,13 @@ export default function Home() {
       <Nav />
       <main id="main">
         <Hero />
-        <ProductPreview />
-        <Statement />
-        <Features />
-        <MoneyBento />
-        <ProductGrid />
         <HowItWorks />
         <KitchenTypes />
-        <Security />
+        <Product />
         <Pricing />
-        <GetStarted />
-        <FinalCta />
+        <Faq />
       </main>
       <Footer />
-    </>
+    </div>
   );
 }

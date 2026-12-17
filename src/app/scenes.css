@@ -1,0 +1,242 @@
+/*
+ * "How it works": three looping phone scenes (Scan, Order and pay, Cook), ported from the design canvas.
+ * Everything is scoped under .hw. Each scene is one 7.2s loop; the scenes are offset with --w so they don't move in step.
+ * With reduced motion no animation is set, so each card shows the open phone at rest.
+ */
+.hw .sc {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 300px;
+  height: 300px;
+  margin-left: -150px;
+  color: var(--color-ink);
+  --t: 7.2s;
+}
+.hw .s1 { --w: 0s; }
+.hw .s2 { --w: -4.8s; }
+.hw .s3 { --w: -2.4s; }
+
+.hw .pn {
+  position: absolute;
+  left: 15px;
+  top: 0;
+  width: 270px;
+  height: 330px;
+  background: #fff;
+  transform: translateY(28px);
+  clip-path: inset(0 round 20px);
+}
+.hw .pn > * { position: absolute; }
+
+.hw .pn,
+.hw .pn *,
+.hw .cur,
+.hw .cur *,
+.hw .vf {
+  animation-duration: var(--t);
+  animation-delay: var(--w);
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+}
+
+.hw .hd { left: 70px; top: 18px; display: flex; flex-direction: column; gap: 2px; white-space: nowrap; }
+.hw .hd b { font-size: 16px; line-height: 20px; font-weight: 500; letter-spacing: -0.02em; }
+.hw .hd span { font-size: 14px; line-height: 18px; color: var(--color-ink-2); }
+.hw .h2, .hw .ok, .hw .pl, .hw .a2, .hw .cur, .hw .vf { opacity: 0; }
+
+.hw .av { left: 16px; top: 18px; width: 40px; height: 40px; z-index: 2; }
+.hw .av i {
+  display: flex; align-items: center; justify-content: center; width: 40px; height: 40px;
+  border-radius: 12px; background: var(--color-brand); color: #fff; font-style: normal; font-size: 18px; font-weight: 500;
+}
+.hw .ok { position: absolute; right: -7px; bottom: -5px; }
+.hw .a2 { left: 88px; top: 18px; width: 40px; height: 40px; border-radius: 50%; box-shadow: 0 0 0 3px #fff; background: #fff; }
+.hw .pl { left: 138px; top: 27px; font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: -0.02em; white-space: nowrap; }
+.hw .s3 .pl { left: 112px; }
+
+.hw .sq { left: 0; top: 0; transform-origin: 0 0; transform: translate(16px, 15px) scale(0.44); }
+
+.hw .ln { left: 18px; right: 18px; display: flex; justify-content: space-between; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hw .ln b { display: inline-block; width: 22px; font-weight: 600; }
+.hw .mu { color: var(--color-ink-2); }
+.hw .tt { font-weight: 500; }
+.hw .s2 .tt { border-top: 1px solid #eceef4; padding-top: 14px; margin-top: -10px; }
+
+.hw .dr { left: 16px; right: 18px; display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 500; white-space: nowrap; }
+.hw .dr img { flex: none; }
+.hw .pr { margin-left: auto; font-weight: 400; font-size: 14px; color: var(--color-ink-2); font-variant-numeric: tabular-nums; }
+
+.hw .br { left: 18px; right: 18px; top: 204px; height: 8px; border-radius: 99px; background: var(--color-brand-mist); overflow: hidden; }
+.hw .br div { height: 100%; width: 60%; border-radius: 99px; background: var(--color-accent); }
+
+.hw .go {
+  left: 16px; right: 16px; top: 266px; height: 46px; border-radius: 14px;
+  background: var(--color-brand); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 500;
+}
+
+.hw .cur { position: absolute; left: 0; top: 0; width: 26px; height: 26px; margin: -2px 0 0 -8px; filter: drop-shadow(0 2px 3px rgba(20, 23, 31, 0.28)); }
+.hw .cur svg { position: absolute; left: 0; top: 0; }
+.hw .arw { margin-left: 4px; }
+.hw .hnd { opacity: 0; }
+.hw .vf { position: absolute; left: 86px; top: 86px; }
+
+/* The step image scales up a touch on hover. */
+.hw .lift > div > svg:first-child { transition: transform 0.7s var(--ease-soft); }
+.hw .lift:hover > div > svg:first-child { transform: scale(1.1); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hw .pn { animation-name: hw-pn; }
+  .hw .s1 .pn { animation-name: hw-pnq; }
+  .hw .s3 .pn { animation-name: hw-pn; }
+  .hw .sq { animation-name: hw-sq; }
+  .hw .vf { animation-name: hw-vf; }
+  .hw .cur { animation-name: hw-cur; }
+  .hw .arw { animation-name: hw-arw; }
+  .hw .hnd { animation-name: hw-hnd; }
+  .hw .h1 { animation-name: hw-h1; }
+  .hw .s1 .h1 { animation-name: hw-hdq; }
+  .hw .h2 { animation-name: hw-h2; }
+  .hw .s2 .av { animation-name: hw-av; }
+  .hw .s3 .av { animation-name: hw-av3; }
+  .hw .a2 { animation-name: hw-a2; }
+  .hw .pl { animation-name: hw-pl; }
+  .hw .ok { animation-name: hw-ok; }
+  .hw .r1 { animation-name: hw-r1; }
+  .hw .r2 { animation-name: hw-r2; }
+  .hw .r3 { animation-name: hw-r3; }
+  .hw .r4 { animation-name: hw-r4; }
+  .hw .s1 .r4 { animation-name: hw-r4q; }
+  .hw .br div { animation-name: hw-br; }
+}
+
+@keyframes hw-pn {
+  0%, 32% { transform: translateY(112px); clip-path: inset(0 47px 254px round 38px); animation-timing-function: cubic-bezier(0.3, 1.25, 0.45, 1); }
+  41%, 51% { transform: translateY(28px); clip-path: inset(0 0 0 round 20px); animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+  60%, 71% { transform: translateY(-52px); clip-path: inset(0 0 0 round 20px); animation-timing-function: cubic-bezier(0.4, 0, 0.15, 1); }
+  78%, 90% { transform: translateY(112px); clip-path: inset(0 0 254px round 20px); animation-timing-function: cubic-bezier(0.3, 1.25, 0.45, 1); }
+  97%, 100% { transform: translateY(112px); clip-path: inset(0 47px 254px round 38px); }
+}
+@keyframes hw-pnq {
+  0%, 32% { transform: translateY(84px); clip-path: inset(0 69px 198px round 22px); animation-timing-function: cubic-bezier(0.3, 1.25, 0.45, 1); }
+  41%, 51% { transform: translateY(28px); clip-path: inset(0 0 0 round 20px); animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+  60%, 72% { transform: translateY(-52px); clip-path: inset(0 0 0 round 20px); animation-timing-function: cubic-bezier(0.4, 0, 0.15, 1); }
+  79%, 90% { transform: translateY(112px); clip-path: inset(0 0 254px round 20px); animation-timing-function: cubic-bezier(0.3, 1.25, 0.45, 1); }
+  97%, 100% { transform: translateY(84px); clip-path: inset(0 69px 198px round 22px); }
+}
+@keyframes hw-sq {
+  0%, 32% { transform: translate(85px, 16px) scale(1); animation-timing-function: cubic-bezier(0.3, 1.1, 0.45, 1); }
+  41%, 90% { transform: translate(16px, 15px) scale(0.44); animation-timing-function: cubic-bezier(0.3, 1.1, 0.45, 1); }
+  97%, 100% { transform: translate(85px, 16px) scale(1); }
+}
+@keyframes hw-vf {
+  0%, 5% { opacity: 0; transform: translate(58px, 62px) scale(1.2) rotate(6deg); animation-timing-function: ease-out; }
+  9% { opacity: 1; }
+  14%, 16% { opacity: 1; transform: translate(-26px, 20px) scale(1.12) rotate(-4deg); animation-timing-function: ease-in-out; }
+  23%, 28% { opacity: 1; transform: none; animation-timing-function: ease-in-out; }
+  30.5% { opacity: 1; transform: scale(0.9); }
+  33% { opacity: 1; transform: scale(1.04); }
+  36%, 100% { opacity: 0; transform: scale(1.22); }
+}
+@keyframes hw-cur {
+  0%, 8% { opacity: 0; transform: translate(214px, 226px); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  11% { opacity: 1; }
+  17%, 21% { opacity: 1; transform: translate(122px, 156px); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  25%, 29% { opacity: 1; transform: translate(94px, 156px); }
+  31% { opacity: 1; transform: translate(94px, 156px) scale(0.84); }
+  33% { opacity: 1; transform: translate(94px, 156px); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  42%, 51% { opacity: 1; transform: translate(168px, 186px); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  61%, 67% { opacity: 1; transform: translate(204px, 240px); }
+  69.5% { opacity: 1; transform: translate(204px, 240px) scale(0.84); }
+  71.5% { opacity: 1; transform: translate(204px, 240px); }
+  75%, 100% { opacity: 0; transform: translate(212px, 248px); }
+}
+@keyframes hw-arw {
+  0%, 16% { opacity: 1; }
+  16.5%, 33% { opacity: 0; }
+  33.5%, 60% { opacity: 1; }
+  60.5%, 76% { opacity: 0; }
+  76.5%, 100% { opacity: 1; }
+}
+@keyframes hw-hnd {
+  0%, 16% { opacity: 0; }
+  16.5%, 33% { opacity: 1; }
+  33.5%, 60% { opacity: 0; }
+  60.5%, 76% { opacity: 1; }
+  76.5%, 100% { opacity: 0; }
+}
+@keyframes hw-h1 {
+  0%, 34% { opacity: 0; transform: translateX(-10px); }
+  40%, 71% { opacity: 1; transform: none; }
+  74%, 100% { opacity: 0; transform: none; }
+}
+@keyframes hw-hdq {
+  0%, 34% { opacity: 0; transform: translateX(-10px); }
+  40%, 89% { opacity: 1; transform: none; }
+  92%, 100% { opacity: 0; transform: none; }
+}
+@keyframes hw-h2 {
+  0%, 74% { opacity: 0; transform: translateY(6px); }
+  78%, 89% { opacity: 1; transform: none; }
+  92%, 100% { opacity: 0; transform: none; }
+}
+@keyframes hw-av {
+  0%, 22% { transform: translate(44px, 0); }
+  25%, 31% { transform: translate(44px, -6px); animation-timing-function: cubic-bezier(0.3, 1.1, 0.45, 1); }
+  40%, 90% { transform: none; animation-timing-function: cubic-bezier(0.3, 1.1, 0.45, 1); }
+  97%, 100% { transform: translate(44px, 0); }
+}
+@keyframes hw-av3 {
+  0%, 22% { transform: translate(44px, 0); }
+  25%, 31% { transform: translate(44px, -4px); animation-timing-function: cubic-bezier(0.3, 1.1, 0.45, 1); }
+  40%, 90% { transform: none; animation-timing-function: cubic-bezier(0.3, 1.1, 0.45, 1); }
+  97%, 100% { transform: translate(44px, 0); }
+}
+@keyframes hw-a2 {
+  0%, 15% { opacity: 1; transform: none; }
+  18%, 21% { opacity: 1; transform: translateY(-6px); }
+  24%, 32% { opacity: 1; transform: none; }
+  36%, 91% { opacity: 0; transform: translateX(-12px); }
+  97%, 100% { opacity: 1; transform: none; }
+}
+@keyframes hw-pl {
+  0%, 32% { opacity: 1; }
+  34.5%, 92% { opacity: 0; }
+  97%, 100% { opacity: 1; }
+}
+@keyframes hw-ok {
+  0%, 75% { opacity: 0; transform: scale(0.3); animation-timing-function: cubic-bezier(0.3, 1.6, 0.5, 1); }
+  79%, 90% { opacity: 1; transform: none; }
+  92%, 100% { opacity: 0; transform: scale(0.6); }
+}
+@keyframes hw-r1 {
+  0%, 35% { opacity: 0; transform: translateY(8px); }
+  41%, 71% { opacity: 1; transform: none; }
+  74%, 100% { opacity: 0; transform: none; }
+}
+@keyframes hw-r2 {
+  0%, 37% { opacity: 0; transform: translateY(8px); }
+  43%, 71% { opacity: 1; transform: none; }
+  74%, 100% { opacity: 0; transform: none; }
+}
+@keyframes hw-r3 {
+  0%, 39% { opacity: 0; transform: translateY(8px); }
+  45%, 71% { opacity: 1; transform: none; }
+  74%, 100% { opacity: 0; transform: none; }
+}
+@keyframes hw-r4 {
+  0%, 40% { opacity: 0; transform: none; }
+  46%, 67% { opacity: 1; transform: none; background: var(--color-brand); }
+  69.5% { opacity: 1; transform: scale(0.95); background: var(--color-brand-hover); }
+  71.5% { opacity: 1; transform: none; background: var(--color-brand-hover); }
+  74%, 100% { opacity: 0; transform: none; }
+}
+@keyframes hw-r4q {
+  0%, 40% { opacity: 0; }
+  46%, 71% { opacity: 1; }
+  74%, 100% { opacity: 0; }
+}
+@keyframes hw-br {
+  0%, 44% { width: 6%; animation-timing-function: ease-in-out; }
+  64%, 100% { width: 100%; }
+}

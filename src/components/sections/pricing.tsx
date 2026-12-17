@@ -1,122 +1,106 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import { DemoButton } from "@/components/ui/button";
-import { Reveal, RevealItem } from "@/components/ui/reveal";
-import { SectionTitle } from "@/components/ui/section-title";
-import { cn } from "@/lib/cn";
-import { planId } from "@/lib/demo-request";
+import { openDemo } from "@/components/demo/open-demo";
 import { cycles, naira, plans, priceFor, type Cycle } from "@/lib/plans";
 import { site } from "@/lib/site";
 
-function CycleSwitch({ cycle, onChange }: { cycle: Cycle; onChange: (c: Cycle) => void }) {
+function Tick({ strong }: { strong?: boolean }) {
   return (
-    <div role="group" aria-label="Billing cycle" className="flex gap-1 rounded-full border border-line bg-soft p-1">
-      {(Object.keys(cycles) as Cycle[]).map((id) => {
-        const active = cycle === id;
-        return (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={active}
-            onClick={() => onChange(id)}
-            className={cn(
-              "relative flex items-center gap-2 rounded-full px-4 py-2 text-body-sm transition-colors",
-              active ? "text-ink" : "text-ink-2 hover:text-ink",
-            )}
-          >
-            {active && (
-              <motion.span
-                layoutId="cycle-pill"
-                className="absolute inset-0 rounded-full bg-panel shadow-[0_1px_3px_-1px_rgba(13,23,54,0.08)]"
-                transition={{ type: "spring", stiffness: 420, damping: 34 }}
-              />
-            )}
-            <span className="relative">{cycles[id].label}</span>
-            {id === "annually" && (
-              <span className="relative hidden rounded-md bg-positive-bg sm:inline px-2 py-px text-caption whitespace-nowrap text-positive">2 months free</span>
-            )}
-          </button>
-        );
-      })}
-    </div>
+    <svg aria-hidden width="18" height="18" viewBox="0 0 18 18" fill="none" stroke={strong ? "#ff5a1f" : "#1f1f23"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mt-[3px] flex-none">
+      <path d="M3 9.5l4 4 8-9" />
+    </svg>
   );
 }
 
-function Price({ value, period }: { value: string; period: string }) {
-  return (
-    <div className="flex items-baseline gap-1.5 whitespace-nowrap">
-      <span className="relative inline-flex overflow-hidden">
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.span
-            key={value}
-            initial={{ y: "60%", opacity: 0, filter: "blur(4px)" }}
-            animate={{ y: "0%", opacity: 1, filter: "blur(0px)" }}
-            exit={{ y: "-60%", opacity: 0, filter: "blur(4px)" }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="text-price font-medium text-ink tabular-nums"
-          >
-            {value}
-          </motion.span>
-        </AnimatePresence>
-      </span>
-      <span className="text-body-sm text-muted">{period}</span>
-    </div>
-  );
-}
-
+/** Pricing with a Monthly / Quarterly / Annually switch. Every button opens the booking popup. */
 export function Pricing() {
-  const [cycle, setCycle] = useState<Cycle>("annually");
-  const { period } = cycles[cycle];
+  const [cycle, setCycle] = useState<Cycle>("monthly");
 
   return (
-    <section id="pricing" aria-labelledby="pricing-title" className="container-page flex flex-col items-center gap-4 py-20 sm:py-24 lg:py-[120px]">
-      <Reveal className="flex flex-col items-center gap-4 text-center">
-        <SectionTitle id="pricing-title" className="text-center">
-          Choose the right plan <br className="hidden sm:block" />
-          for your restaurant
-        </SectionTitle>
-        <p className="text-body text-ink-2 text-balance">
-          Every plan starts with a {site.trialDays}-day free trial. Upgrade any time and only pay the difference.
-        </p>
-        <CycleSwitch cycle={cycle} onChange={setCycle} />
-        <p className="text-caption text-positive sm:hidden">2 months free when you pay annually</p>
-      </Reveal>
-
-      <div className="h-7 w-1" aria-hidden />
-
-      <Reveal stagger={0.08} className="grid w-full grid-cols-1 items-start gap-3.5 md:grid-cols-2 lg:grid-cols-3">
-        {plans.map((p) => (
-          <RevealItem
-            key={p.name}
-            className={cn(
-              "flex flex-col overflow-hidden rounded-[18px] bg-panel",
-              p.highlighted ? "border-[1.5px] border-brand md:col-span-2 lg:col-span-1" : "border border-line",
-            )}
-          >
-            <div className={cn("flex flex-col gap-2 border-b border-line p-6", p.highlighted && "bg-badge")}>
-              <h3 className="text-h3 font-medium whitespace-nowrap text-ink">{p.name}</h3>
-              <Price value={naira(priceFor(p.annual, cycle))} period={period} />
-              <p className="-mt-1.5 text-caption text-muted">Excludes VAT</p>
-              <p className="text-body-sm text-ink-2">{p.tagline}</p>
-              <DemoButton plan={planId(p.name)} variant={p.highlighted ? "primary" : "secondary"} className="w-full">
-                {site.ctaLabel}
-              </DemoButton>
+    <div className="section-gap">
+      <section id="pricing" aria-labelledby="pricing-title" className="bg-cream text-charcoal">
+        <div className="mx-auto box-content max-w-[1088px] px-[clamp(20px,4vw,40px)] py-[clamp(60px,8vw,112px)]">
+          <div className="flex flex-col items-center text-center">
+            <div className="flex items-center justify-center gap-2 text-[14px] text-cream-ink">
+              <span aria-hidden className="h-3 w-2 bg-accent" />
+              Pricing
             </div>
-            <ul className="flex flex-col gap-2.5 px-6 py-[22px]">
-              {p.features.map((f) => (
-                <li key={f} className="flex items-start gap-2.5">
-                  <span aria-hidden className="text-body-sm text-positive">
-                    ✓
-                  </span>
-                  <span className="text-body text-ink">{f}</span>
-                </li>
+            <h2 id="pricing-title" className="reveal mt-[18px] text-[clamp(36px,4.1vw,56px)] leading-[1.06] font-normal tracking-[-0.03em] text-balance">
+              Choose the right plan for your restaurant
+            </h2>
+            <p className="mt-[18px] max-w-[480px] text-[18px] leading-normal text-balance text-cream-ink">
+              Every plan starts with a {site.trialDays}‑day free trial. Upgrade any time and only pay the difference.
+            </p>
+            <div role="group" aria-label="Billing period" className="mt-8 flex gap-1 rounded-xl bg-[#e9e9e3] p-1">
+              {(Object.keys(cycles) as Cycle[]).map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  aria-pressed={cycle === c}
+                  onClick={() => setCycle(c)}
+                  className={`min-h-11 cursor-pointer rounded-[9px] px-[18px] text-[14px] font-medium text-charcoal transition-colors max-[359px]:px-3 ${cycle === c ? "bg-white" : "bg-transparent"}`}
+                >
+                  {cycles[c].label}
+                </button>
               ))}
-            </ul>
-          </RevealItem>
-        ))}
-      </Reveal>
-    </section>
+            </div>
+            <span className="mt-3 text-[14px] text-cream-ink">Pay annually and get 2 months free</span>
+          </div>
+
+          <div className="reveal mx-auto mt-10 grid grid-cols-1 items-end gap-5 max-[999px]:max-w-[680px] min-[1000px]:grid-cols-3 min-[1000px]:items-stretch">
+            {plans.map((p) => {
+              const card = (
+                <div
+                  className={`box-border flex flex-col gap-6 bg-white max-[699px]:min-h-0 max-[699px]:p-6 min-[700px]:max-[999px]:grid min-[700px]:max-[999px]:min-h-0 min-[700px]:max-[999px]:grid-cols-2 min-[700px]:max-[999px]:grid-rows-[auto_auto_1fr] min-[700px]:max-[999px]:gap-x-8 min-[700px]:max-[999px]:gap-y-5 ${
+                    p.highlighted ? "min-h-[468px] flex-1 rounded-[22px] p-[27px]" : "min-h-[470px] rounded-3xl border border-cream-line p-7 min-[1000px]:mt-[46px]"
+                  }`}
+                >
+                  <div className="flex flex-col gap-2">
+                    <h3 className="text-[22px] font-medium">{p.name}</h3>
+                    <p className="text-[15.5px] leading-normal text-cream-ink min-[1000px]:max-[1180px]:min-h-[3em]">{p.tagline}</p>
+                  </div>
+                  <div className="flex items-center gap-3 min-[1000px]:max-[1180px]:flex-col min-[1000px]:max-[1180px]:items-start max-[359px]:flex-col max-[359px]:items-start">
+                    <span className="text-[44px] leading-none font-medium tracking-[-0.05em] tabular-nums">{naira(priceFor(p.annual, cycle))}</span>
+                    <span className="text-[14px] leading-[1.45] text-cream-ink">
+                      {cycles[cycle].period.replace(/^./, (c) => c.toUpperCase())}
+                      <br />
+                      Excludes VAT
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    onClick={() => openDemo()}
+                    className="lift-btn inline-flex min-h-12 cursor-pointer items-center justify-center rounded-xl bg-charcoal px-5 text-[15px] font-medium text-white min-[700px]:max-[999px]:self-start"
+                  >
+                    {p.name === "Starter" ? "Book a demo" : site.ctaLabel}
+                  </button>
+                  <ul className="flex flex-col gap-[13px] min-[700px]:max-[999px]:col-start-2 min-[700px]:max-[999px]:row-span-3 min-[700px]:max-[999px]:row-start-1">
+                    {p.features.map((f) => {
+                      const strong = f.startsWith("Everything in");
+                      return (
+                        <li key={f} className={`flex gap-3 text-[16px] leading-[1.45] ${strong ? "font-medium" : ""}`}>
+                          <Tick strong={strong} />
+                          {f}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              );
+              return p.highlighted ? (
+                <div key={p.name} className="box-border flex flex-col rounded-3xl bg-brand p-0.5">
+                  <div className="flex min-h-[46px] items-center justify-center text-[14px] font-medium text-white">{p.banner}</div>
+                  {card}
+                </div>
+              ) : (
+                <div key={p.name}>{card}</div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }
