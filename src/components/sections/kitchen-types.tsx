@@ -38,6 +38,10 @@ export const kitchenTypes: { id: string; title: string; body: string; icon: Reac
   },
 ];
 
+/**
+ * From 1000px the five cards share one row. Titles are 19px there (the design's 21px wraps "Bars and lounges",
+ * which stretches every card), easing down toward 16px at 1000px where the cards are narrowest.
+ */
 export function KitchenTypes() {
   return (
     <div className="section-gap">
@@ -72,7 +76,7 @@ export function KitchenTypes() {
                 >
                   {k.icon}
                 </svg>
-                <h3 className="mt-6 text-[21px] font-medium tracking-[-0.02em] max-[699px]:m-0 max-[699px]:text-[18px]">{k.title}</h3>
+                <h3 className="mt-6 text-[21px] font-medium tracking-[-0.02em] max-[699px]:m-0 max-[699px]:text-[18px] min-[1000px]:text-[clamp(16px,1.65vw,19px)]">{k.title}</h3>
                 <p className="text-[15px] leading-normal text-pretty text-on-dark min-[1000px]:min-h-[4.5em] max-[699px]:min-h-0">{k.body}</p>
               </li>
             ))}

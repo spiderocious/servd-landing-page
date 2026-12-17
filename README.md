@@ -19,7 +19,7 @@ Set `NEXT_PUBLIC_SITE_URL` in production so canonical, OG and sitemap URLs resol
 - `src/app/globals.css` — colour tokens, shared utilities, entrance and scroll-reveal animations, popup styles. Light mode only.
 - `src/app/scenes.css` — the three looping "How it works" phone scenes.
 - `src/app/layout.tsx` — metadata (OG, Twitter, robots, canonical), viewport, font, booking popup.
-- `src/app/{opengraph-image,icon,apple-icon}.tsx`, `robots.ts`, `sitemap.ts`, `manifest.ts` — generated SEO assets.
+- `src/app/opengraph-image.jpg` (link preview: a picture of the hero, swap in the designer’s image when it arrives), `{icon,apple-icon}.tsx`, `robots.ts`, `sitemap.ts`, `manifest.ts` — SEO assets.
 - `src/app/page.tsx` — section order: hero, how it works, kinds of kitchen, product, pricing, questions.
 - `src/app/llms.txt/` — plain-text summary for AI assistants.
 - `src/lib/site.ts` — domain, search and link-preview text, trial length, main button label.
