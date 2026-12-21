@@ -3,6 +3,13 @@ export const site = {
   /** Canonical origin: every canonical, OG, sitemap and JSON-LD URL is built from this. */
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://getservd.io").replace(/\/$/, ""),
   domain: "getservd.io",
+  /**
+   * The guest ordering app's origin. A table QR prints `getservd.io/m/<code>`; the `/m/[code]` route
+   * handler server-redirects it here as `<guestAppUrl>/<code>` — so the printed URL is as short as
+   * possible, link previews resolve through the real redirect, and the guest app serves the menu at
+   * the bare `/<code>`. Override with NEXT_PUBLIC_GUEST_APP_URL per environment.
+   */
+  guestAppUrl: (process.env.NEXT_PUBLIC_GUEST_APP_URL ?? "https://buy.getservd.io").replace(/\/$/, ""),
   /** Search result title and description. Keep under ~60 and ~160 characters. */
   title: "Servd | QR ordering and restaurant software in Nigeria",
   seoDescription:
