@@ -8,9 +8,11 @@ import { site } from "@/lib/site";
  * preview. There is no `/t/` segment and no token prefix anywhere — the code stands alone.
  */
 
-// A table code is our minted alphabet only (A–Z a–z 2–9, no 0/O/1/l/I). Reject anything else so this
-// route never forwards arbitrary paths to the guest host.
-const CODE_RE = /^[A-HJ-NP-Za-hj-np-z2-9]{4,24}$/;
+// Two shapes are valid, and nothing else — so this route never forwards arbitrary paths to the guest host:
+//  1. a minted table code: our alphabet only (A–Z a–z 2–9, no 0/O/1/l/I), 4–24 chars;
+//  2. a table's custom link ("slug", set by the owner): 3–40 lowercase letters/digits/hyphens, no leading
+//     or trailing hyphen — exactly what the backend allows (see table.slug.go).
+const CODE_RE = /^(?:[A-HJ-NP-Za-hj-np-z2-9]{4,24}|[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9]))$/;
 
 export async function GET(_request: Request, ctx: { params: Promise<{ code: string }> }) {
   const { code } = await ctx.params;
