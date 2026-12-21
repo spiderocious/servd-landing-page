@@ -10,6 +10,11 @@ export const site = {
    * the bare `/<code>`. Override with NEXT_PUBLIC_GUEST_APP_URL per environment.
    */
   guestAppUrl: (process.env.NEXT_PUBLIC_GUEST_APP_URL ?? "https://buy.getservd.io").replace(/\/$/, ""),
+  /**
+   * The Owner app's origin. The private `/login` handler redirects here; the Owner app then hands an
+   * unauthenticated user to accounts (target=owner) and back. Override with NEXT_PUBLIC_OWNER_APP_URL.
+   */
+  ownerAppUrl: (process.env.NEXT_PUBLIC_OWNER_APP_URL ?? "https://owner.getservd.io").replace(/\/$/, ""),
   /** Search result title and description. Keep under ~60 and ~160 characters. */
   title: "Servd | QR ordering and restaurant software in Nigeria",
   seoDescription:
